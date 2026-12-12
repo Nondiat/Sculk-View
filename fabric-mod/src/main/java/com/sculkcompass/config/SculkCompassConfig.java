@@ -13,11 +13,21 @@ public class SculkCompassConfig {
     private static final Path CONFIG_PATH =
             FabricLoader.getInstance().getConfigDir().resolve("sculkcompass.json");
 
+    public static final float DEFAULT_HUD_X = 0.50f;
+    public static final float DEFAULT_HUD_Y = 0.74f;
+
     private static SculkCompassConfig instance;
 
     public boolean enabled = true;
     /** "ru" (С/В/Ю/З), "en" (N/E/S/W), or "dual" (С·N) */
     public String cardinalLocale = "ru";
+    /** Render quality mode: "pixel", "standard", or "ultra" */
+    public String qualityMode = "standard";
+    /** Free HUD horizontal screen anchor [0.06..0.94] */
+    public float hudX = DEFAULT_HUD_X;
+    /** Free HUD vertical screen anchor [0.10..0.90] */
+    public float hudY = DEFAULT_HUD_Y;
+
     public boolean autoFov = true;
     public float manualFov = 85.0f;
 
@@ -27,7 +37,7 @@ public class SculkCompassConfig {
     public float tiltDegrees = 56.0f;
     /** Default HUD scale (1.3x) */
     public float scale = 1.3f;
-    /** Vertical offset above hotbar in GUI pixels */
+    /** Legacy vertical offset kept for config migration compatibility */
     public int offsetY = 44;
     public float bgOpacity = 0.80f;
     /** Separate North-ring arrow opacity (0.0..1.0) */
@@ -74,6 +84,9 @@ public class SculkCompassConfig {
     public void resetDefaults() {
         this.enabled = true;
         this.cardinalLocale = "ru";
+        this.qualityMode = "standard";
+        this.hudX = DEFAULT_HUD_X;
+        this.hudY = DEFAULT_HUD_Y;
         this.autoFov = true;
         this.manualFov = 85.0f;
         this.dynamicTilt = true;
@@ -93,6 +106,11 @@ public class SculkCompassConfig {
         this.sculkSoundVolume = 0.18f;
     }
 
+    public void resetHudPosition() {
+        this.hudX = DEFAULT_HUD_X;
+        this.hudY = DEFAULT_HUD_Y;
+    }
+
     public void cycleLocale() {
         if ("ru".equals(cardinalLocale)) {
             cardinalLocale = "en";
@@ -108,6 +126,24 @@ public class SculkCompassConfig {
             case "en" -> "N/E/S/W";
             case "dual" -> "С·N";
             default -> "С/В/Ю/З";
+        };
+    }
+
+    public void cycleQualityMode() {
+        if ("pixel".equals(qualityMode)) {
+            qualityMode = "standard";
+        } else if ("standard".equals(qualityMode)) {
+            qualityMode = "ultra";
+        } else {
+            qualityMode = "pixel";
+        }
+    }
+
+    public String getQualityDisplay() {
+        return switch (qualityMode) {
+            case "pixel" -> "Пиксели";
+            case "ultra" -> "Ультра";
+            default -> "Обычный";
         };
     }
 
@@ -139,6 +175,17 @@ public class SculkCompassConfig {
         if (!"ru".equals(cardinalLocale) && !"en".equals(cardinalLocale) && !"dual".equals(cardinalLocale)) {
             cardinalLocale = "ru";
         }
+        if (!"pixel".equals(qualityMode) && !"standard".equals(qualityMode) && !"ultra".equals(qualityMode)) {
+            qualityMode = "standard";
+        }
+        if (Float.isNaN(hudX) || hudX <= 0.0f) {
+            hudX = DEFAULT_HUD_X;
+        }
+        if (Float.isNaN(hudY) || hudY <= 0.0f) {
+            hudY = DEFAULT_HUD_Y;
+        }
+        hudX = Math.max(0.06f, Math.min(0.94f, hudX));
+        hudY = Math.max(0.10f, Math.min(0.90f, hudY));
         tiltDegrees = Math.max(50.0f, Math.min(65.0f, tiltDegrees));
         scale = Math.max(0.75f, Math.min(1.6f, scale));
         manualFov = Math.max(50.0f, Math.min(120.0f, manualFov));

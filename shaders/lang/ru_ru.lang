@@ -1,0 +1,134 @@
+# Категории меню
+screen.COLOR_CAT=Цвет и HEX
+screen.COLOR_CAT.comment=Выбор цвета обводки: RGB-слайдеры с шагом 1 или ввод точного HEX-кода в панели [Панель ввода HEX].
+screen.HEX_PAD=Панель ввода HEX (0–F)
+screen.HEX_PAD.comment=Интерактивный ввод HEX-цвета (#RRGGBB) прямо в игре. Включите «Режим цвета = Панель HEX», затем задайте готовый пресет или все 6 знаков (0–9, A–F).
+screen.OUTLINE_CAT=Обводка и детали
+screen.OUTLINE_CAT.comment=Толщина линий, чувствительность граней/глубины и текстурная обводка для распознавания блоков, руд и предметов.
+screen.SCULK_CAT=Скалк-режим
+screen.SCULK_CAT.comment=Плавное расширение эхо-обзора на Shift на открытой местности и под небом.
+screen.FOG_CAT=Туман и дымка
+screen.FOG_CAT.comment=Атмосферное затухание контуров на расстоянии и дрейфующий скалк-дым.
+screen.FILTERS_CAT=Фильтры экрана
+screen.FILTERS_CAT.comment=Скрытие лишних элементов интерфейса в мире: ников, руки, карты и частиц.
+
+# Режим цвета и Панель HEX
+option.USE_HEX_OVERRIDE=Режим цвета
+option.USE_HEX_OVERRIDE.comment=RGB — три ползунка R/G/B с шагом 1. Панель HEX — берёт цвет из меню «Панель ввода HEX (0–F)». Файл — константа OUTLINE_HEX в config.glsl.
+value.USE_HEX_OVERRIDE.0=RGB слайдеры (шаг 1)
+value.USE_HEX_OVERRIDE.1=Панель HEX (0–F)
+value.USE_HEX_OVERRIDE.2=Файл (config.glsl)
+
+option.HEX_PRESET=Пресет HEX
+option.HEX_PRESET.comment=Выберите «Свой #RRGGBB», чтобы работали 6 знаков ниже, или готовый цвет в 1 клик (работает при Режим цвета = Панель HEX).
+value.HEX_PRESET.0=Свой #RRGGBB
+value.HEX_PRESET.1=#22D3EE Скалк
+value.HEX_PRESET.2=#00FF88 Неон
+value.HEX_PRESET.3=#F43F5E Алый
+value.HEX_PRESET.4=#A78BFA Эхо
+value.HEX_PRESET.5=#F59E0B Янтарь
+value.HEX_PRESET.6=#FFFFFF Белый
+
+option.HEX_D1=HEX #1 (R1)
+option.HEX_D2=HEX #2 (R2)
+option.HEX_D3=HEX #3 (G1)
+option.HEX_D4=HEX #4 (G2)
+option.HEX_D5=HEX #5 (B1)
+option.HEX_D6=HEX #6 (B2)
+option.HEX_D1.comment=1-я цифра HEX (#X_ _ _ _ _) — старший разряд красного. Работает при Режим цвета = Панель HEX и Пресет = Свой #RRGGBB.
+option.HEX_D2.comment=2-я цифра HEX (#_ X _ _ _ _) — младший разряд красного.
+option.HEX_D3.comment=3-я цифра HEX (#_ _ X _ _ _) — старший разряд зелёного.
+option.HEX_D4.comment=4-я цифра HEX (#_ _ _ X _ _) — младший разряд зелёного.
+option.HEX_D5.comment=5-я цифра HEX (#_ _ _ _ X _) — старший разряд синего.
+option.HEX_D6.comment=6-я цифра HEX (#_ _ _ _ _ X) — младший разряд синего.
+
+value.HEX_D1.10=A
+value.HEX_D1.11=B
+value.HEX_D1.12=C
+value.HEX_D1.13=D
+value.HEX_D1.14=E
+value.HEX_D1.15=F
+value.HEX_D2.10=A
+value.HEX_D2.11=B
+value.HEX_D2.12=C
+value.HEX_D2.13=D
+value.HEX_D2.14=E
+value.HEX_D2.15=F
+value.HEX_D3.10=A
+value.HEX_D3.11=B
+value.HEX_D3.12=C
+value.HEX_D3.13=D
+value.HEX_D3.14=E
+value.HEX_D3.15=F
+value.HEX_D4.10=A
+value.HEX_D4.11=B
+value.HEX_D4.12=C
+value.HEX_D4.13=D
+value.HEX_D4.14=E
+value.HEX_D4.15=F
+value.HEX_D5.10=A
+value.HEX_D5.11=B
+value.HEX_D5.12=C
+value.HEX_D5.13=D
+value.HEX_D5.14=E
+value.HEX_D5.15=F
+value.HEX_D6.10=A
+value.HEX_D6.11=B
+value.HEX_D6.12=C
+value.HEX_D6.13=D
+value.HEX_D6.14=E
+value.HEX_D6.15=F
+
+option.OUTLINE_R=Красный (R)
+option.OUTLINE_G=Зелёный (G)
+option.OUTLINE_B=Синий (B)
+
+# Обводка и текстуры
+option.OUTLINE_THICKNESS=Толщина обводки
+suffix.OUTLINE_THICKNESS= px
+option.DEPTH_SENSITIVITY=Чёткость глубины
+option.NORMAL_SENSITIVITY=Чёткость граней
+option.TEXTURE_OUTLINE=Текстурная обводка
+option.TEXTURE_OUTLINE.comment=Рисует внутренний узор блоков, руд, сундуков и предметов тонкими линиями, чтобы их можно было узнавать без цвета.
+value.TEXTURE_OUTLINE.1=Вкл
+value.TEXTURE_OUTLINE.0=Выкл
+option.TEXTURE_STRENGTH=Яркость деталей текстур
+suffix.TEXTURE_STRENGTH=%
+option.TEXTURE_SENSITIVITY=Детализация текстур
+option.TEXTURE_SENSITIVITY.comment=Выше — больше мелких деталей; ниже — меньше шума на однотонном камне.
+option.TEXTURE_RANGE=Дальность деталей
+suffix.TEXTURE_RANGE= бл.
+
+# Туман и дымка
+option.FOG_ENABLED=Туман и дымка
+value.FOG_ENABLED.1=Вкл
+value.FOG_ENABLED.0=Выкл
+option.FOG_START=Начало тумана
+suffix.FOG_START= бл.
+option.FOG_END=Дальность затухания
+suffix.FOG_END= бл.
+option.FOG_HAZE=Плотность тумана
+suffix.FOG_HAZE=%
+option.FOG_SMOKE=Дымка / волны эхо
+suffix.FOG_SMOKE=%
+
+# Скалк-режим (Shift)
+option.SNEAK_FOCUS_ENABLED=Скалк-фокус на Shift
+option.SNEAK_FOCUS_ENABLED.comment=При приседании на открытом пространстве или под небом плавно расширяет дальность эхо-зрения.
+value.SNEAK_FOCUS_ENABLED.1=Вкл
+value.SNEAK_FOCUS_ENABLED.0=Выкл
+option.SNEAK_RANGE_BOOST=Усиление дальности (Shift)
+suffix.SNEAK_RANGE_BOOST=x
+option.SNEAK_VIGNETTE=Виньетка фокуса
+suffix.SNEAK_VIGNETTE=%
+
+# Фильтры
+option.HIDE_NAMETAGS=Скрывать ники
+value.HIDE_NAMETAGS.1=Да
+value.HIDE_NAMETAGS.0=Нет
+option.HIDE_HAND=Скрыть руку / карту
+value.HIDE_HAND.1=Да
+value.HIDE_HAND.0=Нет
+option.HIDE_PARTICLES=Скрывать частицы
+value.HIDE_PARTICLES.1=Да
+value.HIDE_PARTICLES.0=Нет

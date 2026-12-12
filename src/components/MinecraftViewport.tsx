@@ -11,6 +11,7 @@ import {
   getEffectiveFov,
   normalizeAngle360,
 } from '../utils/compassMath';
+import { HudEditorOverlay } from './HudEditorOverlay';
 import { MinecraftScene3D } from './MinecraftScene3D';
 import { SculkCompass3D } from './SculkCompass3D';
 
@@ -24,10 +25,13 @@ interface MinecraftViewportProps {
   markers: ComputedMarker[];
   ripples: AcousticRipple[];
   settings: CompassSettings;
+  onUpdateSettings: (patch: Partial<CompassSettings>) => void;
   activeSlot: number;
   onSelectSlot: (slot: number) => void;
   botsMoving: boolean;
   disablePointerLock?: boolean;
+  isHudEditorOpen?: boolean;
+  onCloseHudEditor?: () => void;
 }
 
 const HOTBAR_ITEMS = [
@@ -52,10 +56,13 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
   markers,
   ripples,
   settings,
+  onUpdateSettings,
   activeSlot,
   onSelectSlot,
   botsMoving,
   disablePointerLock = false,
+  isHudEditorOpen = false,
+  onCloseHudEditor,
 }) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const dragStateRef = useRef<{
@@ -243,9 +250,16 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
         </div>
       )}
 
-      {/* Bottom HUD Stack: SDF Vector Dynamic 3D Sculk Compass + Vitals + XP + 9-Slot Hotbar */}
-      <div className="absolute inset-x-0 bottom-4 flex flex-col items-center pointer-events-none px-3">
-        <div style={{ marginBottom: `${settings.offsetY}px` }}>
+      {/* Free HUD Compass Layer positioned at normalized (hudX, hudY) */}
+      {!isHudEditorOpen && (
+        <div
+          className="absolute pointer-events-none z-10"
+          style={{
+            left: `${settings.hudX * 100}%`,
+            top: `${settings.hudY * 100}%`,
+            transform: 'translate(-50%, -50%)',
+          }}
+        >
           <SculkCompass3D
             cameraYaw={cameraYaw}
             cameraPitch={cameraPitch}
@@ -253,7 +267,21 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
             settings={settings}
           />
         </div>
+      )}
 
+      {/* Full-Screen Drag-and-Drop HUD Editor Overlay */}
+      <HudEditorOverlay
+        isOpen={isHudEditorOpen}
+        onClose={() => onCloseHudEditor?.()}
+        settings={settings}
+        onUpdateSettings={onUpdateSettings}
+        cameraYaw={cameraYaw}
+        cameraPitch={cameraPitch}
+        markers={markers}
+      />
+
+      {/* Bottom HUD Stack: Vitals + XP + 9-Slot Classic Hotbar */}
+      <div className="absolute inset-x-0 bottom-4 flex flex-col items-center pointer-events-none px-3">
         {/* Minecraft Vital Bars */}
         <div className="w-full max-w-[432px] flex flex-col gap-1 mb-1">
           <div className="flex items-center justify-between px-0.5">

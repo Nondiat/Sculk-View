@@ -14,6 +14,8 @@ interface TacticalArenaProps {
   onSelectBot: (botId: string) => void;
   onMoveBot: (botId: string, x: number, z: number) => void;
   onTriggerSound: (botId: string) => void;
+  isAddingMode?: boolean;
+  onPlaceBot?: (x: number, z: number) => void;
 }
 
 const ARENA_SIZE = 280;
@@ -31,6 +33,8 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
   onSelectBot,
   onMoveBot,
   onTriggerSound,
+  isAddingMode = false,
+  onPlaceBot,
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [draggingBotId, setDraggingBotId] = useState<string | null>(null);
@@ -87,16 +91,29 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
 
   const cardinals = getCardinalPoints(settings.locale).filter((c) => c.isPrimary);
 
+  const handleSvgPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!isAddingMode || !onPlaceBot) return;
+    const { x, z } = clientToBlocks(e.clientX, e.clientY);
+    onPlaceBot(x, z);
+  };
+
   return (
     <div className="flex flex-col items-center">
-      <div className="relative rounded-lg border border-[#22D3EE]/20 bg-[#050A0F] p-2">
+      <div
+        className={`relative rounded-lg border bg-[#050A0F] p-2 transition-colors ${
+          isAddingMode ? 'border-[#22D3EE]/70 shadow-[0_0_0_1px_rgba(34,211,238,0.25)]' : 'border-[#22D3EE]/20'
+        }`}
+      >
         <svg
           ref={svgRef}
           viewBox={`0 0 ${ARENA_SIZE} ${ARENA_SIZE}`}
+          onPointerDown={handleSvgPointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="w-[260px] h-[260px] sm:w-[276px] sm:h-[276px] touch-none select-none"
+          className={`w-[260px] h-[260px] sm:w-[276px] sm:h-[276px] touch-none select-none ${
+            isAddingMode ? 'cursor-crosshair' : ''
+          }`}
         >
           <defs>
             <clipPath id="arena-clip">
@@ -268,7 +285,13 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
       </div>
 
       <p className="mt-2 text-[11px] text-[#7D9AA6] text-center leading-relaxed">
-        Перетаскивайте игроков мышью. Двойной клик по игроку — издать звук.
+        {isAddingMode ? (
+          <span className="text-[#67E8F9] font-medium">
+            Кликните в любую точку карты, чтобы поставить нового игрока.
+          </span>
+        ) : (
+          'Перетаскивайте игроков мышью. Двойной клик по игроку — издать звук.'
+        )}
       </p>
     </div>
   );

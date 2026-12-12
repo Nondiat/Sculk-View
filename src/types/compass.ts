@@ -6,6 +6,8 @@ export type FovMode = 'auto' | 'manual';
 
 export type TiltMode = 'dynamic' | 'manual';
 
+export type CompassQualityMode = 'pixel' | 'standard' | 'ultra';
+
 export interface PlayerPosition {
   x: number;
   y: number;
@@ -48,7 +50,15 @@ export interface AcousticRipple {
 }
 
 export interface CompassSettings {
+  /** Whether the Sculk Compass HUD overlay is enabled */
+  enabled: boolean;
   locale: CardinalLocale;
+  /** Render fidelity preset: retro pixelated, standard mod look, or smooth anti-aliased glow */
+  qualityMode: CompassQualityMode;
+  /** Normalized horizontal HUD screen position (0.06..0.94, default 0.50 = center) */
+  hudX: number;
+  /** Normalized vertical HUD screen position (0.10..0.90, default 0.74 = above hotbar) */
+  hudY: number;
   /** Whether FOV follows simulated game client settings or manual slider */
   fovMode: FovMode;
   /** Simulated in-game Options -> FOV value (e.g. 70, 85, 110) */
@@ -67,9 +77,9 @@ export interface CompassSettings {
   tiltMode: TiltMode;
   /** Base / manual 3D tilt angle in degrees (50 - 65) */
   tiltDeg: number;
-  /** HUD compass scale (0.75 - 1.35) */
+  /** HUD compass scale (0.75 - 1.60) */
   scale: number;
-  /** Vertical offset above hotbar in px (8 - 56) */
+  /** Legacy vertical offset above hotbar in px (kept for backwards compatibility) */
   offsetY: number;
   /** Background opacity (0.25 - 0.95) */
   bgOpacity: number;
@@ -79,7 +89,7 @@ export interface CompassSettings {
   fovOcclusionEnabled: boolean;
   /** Play directional Sculk Sensor audio cue on new/post-buffer detection */
   sculkSoundEnabled: boolean;
-  /** Sculk cue volume (0.10 - 0.30, default 0.18 = 18%) */
+  /** Sculk cue volume (0.05 - 0.40, default 0.18 = 18%) */
   sculkSoundVolume: number;
 }
 
@@ -101,3 +111,32 @@ export interface ComputedMarker {
   remainingMs: number;
   solidRemainingMs: number;
 }
+
+export interface SingleCompassDisplayItem {
+  kind: 'single';
+  id: string;
+  marker: ComputedMarker;
+  bearing: number;
+  deltaYaw: number;
+  distance: number;
+  fovAlpha: number;
+  decayAlpha: number;
+  isFlashing: boolean;
+}
+
+export interface GroupCompassDisplayItem {
+  kind: 'group';
+  id: string;
+  count: number;
+  members: ComputedMarker[];
+  centroidBearing: number;
+  deltaYaw: number;
+  minDistance: number;
+  maxDistance: number;
+  fovAlpha: number;
+  decayAlpha: number;
+  isFlashing: boolean;
+  label: string;
+}
+
+export type CompassDisplayItem = SingleCompassDisplayItem | GroupCompassDisplayItem;

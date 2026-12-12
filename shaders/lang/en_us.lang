@@ -1,0 +1,134 @@
+# Menu Categories
+screen.COLOR_CAT=Color & HEX
+screen.COLOR_CAT.comment=Choose outline color via step-1 RGB sliders or enter any #RRGGBB code inside [HEX Input Pad].
+screen.HEX_PAD=HEX Input Pad (0–F)
+screen.HEX_PAD.comment=Interactive in-game #RRGGBB HEX color pad. Set Color Mode = HEX Pad, then pick a preset or dial all 6 hex digits (0–9, A–F).
+screen.OUTLINE_CAT=Outlines & Details
+screen.OUTLINE_CAT.comment=Line thickness, edge/depth thresholds, and texture-detail outlines to recognize ores, chests, and blocks.
+screen.SCULK_CAT=Sculk Mode
+screen.SCULK_CAT.comment=Smooth open-space and skyward echolocation range expansion while sneaking (Shift).
+screen.FOG_CAT=Fog & Smoke
+screen.FOG_CAT.comment=Smooth atmospheric distance attenuation and drifting echo smoke.
+screen.FILTERS_CAT=Screen Filters
+screen.FILTERS_CAT.comment=Hide visual clutter such as nametags, held hand/map, and particles.
+
+# Color Mode & HEX Pad
+option.USE_HEX_OVERRIDE=Color Mode
+option.USE_HEX_OVERRIDE.comment=RGB Sliders uses R/G/B (step 1). HEX Pad reads [HEX Input Pad (0–F)]. File uses OUTLINE_HEX in config.glsl.
+value.USE_HEX_OVERRIDE.0=RGB Sliders (Step 1)
+value.USE_HEX_OVERRIDE.1=HEX Pad (0–F)
+value.USE_HEX_OVERRIDE.2=File (config.glsl)
+
+option.HEX_PRESET=HEX Preset
+option.HEX_PRESET.comment=Choose Custom #RRGGBB to use the 6 hex digits below, or pick a quick preset (active when Color Mode = HEX Pad).
+value.HEX_PRESET.0=Custom #RRGGBB
+value.HEX_PRESET.1=#22D3EE Sculk
+value.HEX_PRESET.2=#00FF88 Neon
+value.HEX_PRESET.3=#F43F5E Crimson
+value.HEX_PRESET.4=#A78BFA Echo
+value.HEX_PRESET.5=#F59E0B Amber
+value.HEX_PRESET.6=#FFFFFF White
+
+option.HEX_D1=HEX #1 (R1)
+option.HEX_D2=HEX #2 (R2)
+option.HEX_D3=HEX #3 (G1)
+option.HEX_D4=HEX #4 (G2)
+option.HEX_D5=HEX #5 (B1)
+option.HEX_D6=HEX #6 (B2)
+option.HEX_D1.comment=1st HEX digit (#X_ _ _ _ _) — Red high nibble. Active when Color Mode = HEX Pad & Preset = Custom #RRGGBB.
+option.HEX_D2.comment=2nd HEX digit (#_ X _ _ _ _) — Red low nibble.
+option.HEX_D3.comment=3rd HEX digit (#_ _ X _ _ _) — Green high nibble.
+option.HEX_D4.comment=4th HEX digit (#_ _ _ X _ _) — Green low nibble.
+option.HEX_D5.comment=5th HEX digit (#_ _ _ _ X _) — Blue high nibble.
+option.HEX_D6.comment=6th HEX digit (#_ _ _ _ _ X) — Blue low nibble.
+
+value.HEX_D1.10=A
+value.HEX_D1.11=B
+value.HEX_D1.12=C
+value.HEX_D1.13=D
+value.HEX_D1.14=E
+value.HEX_D1.15=F
+value.HEX_D2.10=A
+value.HEX_D2.11=B
+value.HEX_D2.12=C
+value.HEX_D2.13=D
+value.HEX_D2.14=E
+value.HEX_D2.15=F
+value.HEX_D3.10=A
+value.HEX_D3.11=B
+value.HEX_D3.12=C
+value.HEX_D3.13=D
+value.HEX_D3.14=E
+value.HEX_D3.15=F
+value.HEX_D4.10=A
+value.HEX_D4.11=B
+value.HEX_D4.12=C
+value.HEX_D4.13=D
+value.HEX_D4.14=E
+value.HEX_D4.15=F
+value.HEX_D5.10=A
+value.HEX_D5.11=B
+value.HEX_D5.12=C
+value.HEX_D5.13=D
+value.HEX_D5.14=E
+value.HEX_D5.15=F
+value.HEX_D6.10=A
+value.HEX_D6.11=B
+value.HEX_D6.12=C
+value.HEX_D6.13=D
+value.HEX_D6.14=E
+value.HEX_D6.15=F
+
+option.OUTLINE_R=Red (R)
+option.OUTLINE_G=Green (G)
+option.OUTLINE_B=Blue (B)
+
+# Outlines & Texture Details
+option.OUTLINE_THICKNESS=Outline Thickness
+suffix.OUTLINE_THICKNESS= px
+option.DEPTH_SENSITIVITY=Depth Sensitivity
+option.NORMAL_SENSITIVITY=Edge Sensitivity
+option.TEXTURE_OUTLINE=Texture Detail Outlines
+option.TEXTURE_OUTLINE.comment=Draws crisp contour lines inside block, ore, and item textures so you can identify them by pattern.
+value.TEXTURE_OUTLINE.1=On
+value.TEXTURE_OUTLINE.0=Off
+option.TEXTURE_STRENGTH=Texture Detail Brightness
+suffix.TEXTURE_STRENGTH=%
+option.TEXTURE_SENSITIVITY=Texture Detail Threshold
+option.TEXTURE_SENSITIVITY.comment=Higher values reveal finer texture details; lower values suppress stone grain speckles.
+option.TEXTURE_RANGE=Texture Detail Range
+suffix.TEXTURE_RANGE= blk
+
+# Fog & Smoke
+option.FOG_ENABLED=Atmospheric Fog & Mist
+value.FOG_ENABLED.1=On
+value.FOG_ENABLED.0=Off
+option.FOG_START=Fog Start
+suffix.FOG_START= blk
+option.FOG_END=Fade End Distance
+suffix.FOG_END= blk
+option.FOG_HAZE=Fog Haze Density
+suffix.FOG_HAZE=%
+option.FOG_SMOKE=Drifting Echo Smoke
+suffix.FOG_SMOKE=%
+
+# Sculk Mode
+option.SNEAK_FOCUS_ENABLED=Shift Open-Space Focus
+option.SNEAK_FOCUS_ENABLED.comment=Sneaking in open air or under sky smoothly expands your echolocation visibility range.
+value.SNEAK_FOCUS_ENABLED.1=On
+value.SNEAK_FOCUS_ENABLED.0=Off
+option.SNEAK_RANGE_BOOST=Shift Range Multiplier
+suffix.SNEAK_RANGE_BOOST=x
+option.SNEAK_VIGNETTE=Focus Vignette
+suffix.SNEAK_VIGNETTE=%
+
+# Filters
+option.HIDE_NAMETAGS=Hide Nametags
+value.HIDE_NAMETAGS.1=On
+value.HIDE_NAMETAGS.0=Off
+option.HIDE_HAND=Hide Hand / Map
+value.HIDE_HAND.1=On
+value.HIDE_HAND.0=Off
+option.HIDE_PARTICLES=Hide Particles
+value.HIDE_PARTICLES.1=On
+value.HIDE_PARTICLES.0=Off

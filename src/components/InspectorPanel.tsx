@@ -12,11 +12,17 @@ import {
   Pause,
   Footprints,
   X,
+  Users,
+  Move,
+  UserPlus,
+  MapPin,
+  Trash2,
 } from 'lucide-react';
 import type {
   AcousticRipple,
   BotPlayer,
   CardinalLocale,
+  CompassQualityMode,
   CompassSettings,
   ComputedMarker,
   FovMode,
@@ -50,7 +56,11 @@ interface InspectorPanelProps {
   selectedBotId: string;
   onSelectBot: (botId: string) => void;
   onMoveBot: (botId: string, x: number, z: number) => void;
+  onAddBot: (x?: number, z?: number) => void;
+  onRemoveBot: (botId: string) => void;
   onTriggerSound: (botId: string, kind?: SoundKind) => void;
+  onClusterBots: () => void;
+  onOpenHudEditor: () => void;
   onAdvanceTime: (ms: number) => void;
   onClearDetections: () => void;
   lastFeedback: string | null;
@@ -88,7 +98,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   selectedBotId,
   onSelectBot,
   onMoveBot,
+  onAddBot,
+  onRemoveBot,
   onTriggerSound,
+  onClusterBots,
+  onOpenHudEditor,
   onAdvanceTime,
   onClearDetections,
   lastFeedback,
@@ -99,6 +113,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<InspectorTab>('arena');
+  const [isAddingOnMap, setIsAddingOnMap] = useState<boolean>(false);
   const markerMap = new Map(markers.map((m) => [m.bot.id, m]));
   const effectiveFov = getEffectiveFov(settings);
   const effectiveTilt = computeEffectiveTiltDeg(settings, cameraPitch);
@@ -175,6 +190,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onSelectBot={onSelectBot}
               onMoveBot={onMoveBot}
               onTriggerSound={(id) => onTriggerSound(id)}
+              isAddingMode={isAddingOnMap}
+              onPlaceBot={(x, z) => {
+                onAddBot(x, z);
+              }}
             />
 
             {/* Bot Movement Controls */}
@@ -205,6 +224,39 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 <span>Авто-шаги: {autoFootsteps ? 'Вкл' : 'Выкл'}</span>
               </button>
             </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => onAddBot()}
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#0D2532] hover:bg-[#133548] border border-[#22D3EE]/35 text-xs font-semibold text-[#67E8F9] transition-colors"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>+ Игрок</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsAddingOnMap((v) => !v)}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                  isAddingOnMap
+                    ? 'bg-[#123A4A] border-[#22D3EE] text-[#E6F1F5]'
+                    : 'bg-[#0A1620] hover:bg-[#102230] border-[#1B3140] text-[#9AB5C1] hover:text-[#E2ECEF]'
+                }`}
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#22D3EE]" />
+                <span>{isAddingOnMap ? 'Готово' : 'На карту'}</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClusterBots}
+              className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#0D2532] hover:bg-[#133548] border border-[#22D3EE]/35 text-xs font-semibold text-[#67E8F9] transition-colors"
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Собрать всех в сектор 5° ({bots.length})</span>
+            </button>
 
             {lastFeedback && (
               <div className="px-3 py-2 rounded-lg bg-[#0D1C27] border border-[#22D3EE]/25 text-xs text-[#A5E8F3]">
@@ -286,7 +338,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             <div className="pt-3 border-t border-[#152836] space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-[#E2ECEF]">
-                  Игроки и таймеры ({markers.length} акт.)
+                  Игроки ({bots.length}) · {markers.length} акт.
                 </h3>
                 <div className="flex items-center gap-1">
                   <button
@@ -360,19 +412,34 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                           </span>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const nextKind =
-                              SOUND_KINDS[Math.floor(Math.random() * SOUND_KINDS.length)];
-                            onTriggerSound(bot.id, nextKind);
-                          }}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#0F2733] hover:bg-[#153646] border border-[#22D3EE]/30 text-[11px] font-medium text-[#67E8F9] transition-colors shrink-0"
-                        >
-                          <Volume2 className="w-3 h-3" />
-                          <span>Звук</span>
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const nextKind =
+                                SOUND_KINDS[Math.floor(Math.random() * SOUND_KINDS.length)];
+                              onTriggerSound(bot.id, nextKind);
+                            }}
+                            className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#0F2733] hover:bg-[#153646] border border-[#22D3EE]/30 text-[11px] font-medium text-[#67E8F9] transition-colors"
+                          >
+                            <Volume2 className="w-3 h-3" />
+                            <span>Звук</span>
+                          </button>
+                          {bots.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onRemoveBot(bot.id);
+                              }}
+                              title={`Удалить ${bot.name}`}
+                              className="p-1.5 rounded bg-[#0C1822] hover:bg-[#2A1419] border border-[#1B3140] hover:border-[#F43F5E]/40 text-[#7D9AA6] hover:text-[#FDA4AF] transition-colors"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       <div className="mt-1.5 flex items-center justify-between text-[11px] gap-2">
@@ -709,6 +776,34 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
 
               <div>
+                <label className="block text-xs text-[#8CA8B5] mb-1.5">
+                  Качество рендера
+                </label>
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#050A0F] border border-[#172B38]">
+                  {(
+                    [
+                      { id: 'pixel', label: 'Пиксели' },
+                      { id: 'standard', label: 'Обычный' },
+                      { id: 'ultra', label: 'Ультра' },
+                    ] as { id: CompassQualityMode; label: string }[]
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onUpdateSettings({ qualityMode: item.id })}
+                      className={`py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${
+                        settings.qualityMode === item.id
+                          ? 'bg-[#122D3C] text-[#22D3EE]'
+                          : 'text-[#7D9AA6] hover:text-[#D8E2E8]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-[#8CA8B5]">Масштаб компаса</span>
                   <span className="font-mono text-[#22D3EE]">{settings.scale.toFixed(2)}x</span>
@@ -716,7 +811,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 <input
                   type="range"
                   min={0.75}
-                  max={1.3}
+                  max={1.6}
                   step={0.05}
                   value={settings.scale}
                   onChange={(e) => onUpdateSettings({ scale: Number(e.target.value) })}
@@ -724,20 +819,21 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 />
               </div>
 
-              <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-[#8CA8B5]">Высота над хотбаром</span>
-                  <span className="font-mono text-[#22D3EE]">{settings.offsetY} px</span>
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#050A0F] border border-[#172B38]">
+                <div>
+                  <div className="text-xs text-[#D6CFBE]">Позиция на HUD</div>
+                  <div className="font-mono text-[11px] text-[#7D9AA6]">
+                    X {Math.round(settings.hudX * 100)}% · Y {Math.round(settings.hudY * 100)}%
+                  </div>
                 </div>
-                <input
-                  type="range"
-                  min={8}
-                  max={56}
-                  step={2}
-                  value={settings.offsetY}
-                  onChange={(e) => onUpdateSettings({ offsetY: Number(e.target.value) })}
-                  className="w-full sculk-slider"
-                />
+                <button
+                  type="button"
+                  onClick={onOpenHudEditor}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#103242] hover:bg-[#16445A] border border-[#22D3EE]/50 text-xs font-semibold text-[#67E8F9] transition-colors"
+                >
+                  <Move className="w-3.5 h-3.5" />
+                  <span>Редактор HUD</span>
+                </button>
               </div>
 
               <div>

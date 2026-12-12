@@ -1,4 +1,12 @@
-import type { BotPlayer, CardinalLocale, ComputedMarker, CompassSettings, DetectionRecord } from '../types/compass';
+import type {
+  BotPlayer,
+  CardinalLocale,
+  CompassDisplayItem,
+  CompassSettings,
+  ComputedMarker,
+  DetectionRecord,
+  GroupCompassDisplayItem,
+} from '../types/compass';
 
 export interface CardinalPoint {
   deg: number;
@@ -15,6 +23,13 @@ const CARDINAL_SETS: Record<CardinalLocale, string[]> = {
 
 /** 6-degree smooth transition band (within 5-7 deg) at the FOV edge */
 const FOV_EDGE_FEATHER_DEG = 6;
+
+/** Angular proximity threshold in degrees for grouping targets into "Группа" */
+export const CLUSTER_THRESHOLD_DEG = 5.0;
+
+/** Default normalized screen anchor (centered horizontally, directly above hotbar) */
+export const DEFAULT_HUD_X = 0.5;
+export const DEFAULT_HUD_Y = 0.74;
 
 export function getEffectiveFov(settings: CompassSettings): number {
   return settings.fovMode === 'auto' ? settings.gameClientFov : settings.manualFov;
@@ -41,11 +56,9 @@ export function computeEffectiveTiltDeg(settings: CompassSettings, cameraPitchDe
     return maxTilt;
   }
   if (cameraPitchDeg < 0) {
-    // Smooth transition between 0 deg (base) and -10 deg (maxTilt = 65 deg)
     const t = -cameraPitchDeg / 10;
     return base + t * (maxTilt - base);
   }
-  // Looking down: 0 deg (base) -> +75 deg (30 deg)
   const t = Math.min(1, cameraPitchDeg / 75);
   return base - t * (base - minDownTilt);
 }
@@ -65,6 +78,20 @@ export function shortestSignedAngle(targetDeg: number, cameraDeg: number): numbe
     diff -= 360;
   }
   return diff;
+}
+
+export function computeFovAlpha(
+  absDeltaDeg: number,
+  effectiveFov: number,
+  fovOcclusionEnabled: boolean,
+): number {
+  if (!fovOcclusionEnabled) return 1;
+  const halfFov = effectiveFov / 2;
+  const fadeOuter = halfFov + FOV_EDGE_FEATHER_DEG / 2;
+  const fadeInner = halfFov - FOV_EDGE_FEATHER_DEG / 2;
+  if (absDeltaDeg <= fadeInner) return 0;
+  if (absDeltaDeg >= fadeOuter) return 1;
+  return (absDeltaDeg - fadeInner) / FOV_EDGE_FEATHER_DEG;
 }
 
 /**
@@ -120,8 +147,6 @@ export function computeMarkers(
   const result: ComputedMarker[] = [];
   const effectiveFov = getEffectiveFov(settings);
   const halfFov = effectiveFov / 2;
-  const fadeOuter = halfFov + FOV_EDGE_FEATHER_DEG / 2;
-  const fadeInner = halfFov - FOV_EDGE_FEATHER_DEG / 2;
 
   for (const bot of bots) {
     const record = detections[bot.id];
@@ -133,9 +158,6 @@ export function computeMarkers(
       continue;
     }
 
-    // Two-stage opacity decay:
-    // 1) While simTime < solidUntil (initial 1.5 min + +1.25 min per repeated sound), alpha = 1
-    // 2) After solidUntil, slowly fades from 1 -> 0 until expiresAt
     const solidRemainingMs = Math.max(0, record.solidUntil - simTime);
     const isInSolidWindow = solidRemainingMs > 0;
     let decayAlpha = 1;
@@ -152,18 +174,7 @@ export function computeMarkers(
 
     const deltaYaw = shortestSignedAngle(bearing, cameraYaw);
     const absDelta = Math.abs(deltaYaw);
-
-    let fovAlpha = 1;
-    if (settings.fovOcclusionEnabled) {
-      if (absDelta <= fadeInner) {
-        fovAlpha = 0;
-      } else if (absDelta >= fadeOuter) {
-        fovAlpha = 1;
-      } else {
-        fovAlpha = (absDelta - fadeInner) / FOV_EDGE_FEATHER_DEG;
-      }
-    }
-
+    const fovAlpha = computeFovAlpha(absDelta, effectiveFov, settings.fovOcclusionEnabled);
     const inFov = settings.fovOcclusionEnabled && absDelta <= halfFov;
     const isFlashing = simTime < record.flashUntil;
     const visibleOnCompass = fovAlpha > 0.01;
@@ -186,4 +197,130 @@ export function computeMarkers(
   }
 
   return result;
+}
+
+/**
+ * Single-pass circular greedy angular clustering (5° sector rule):
+ * When 2+ active markers lie within 5° bearing of the cluster seed/anchor (handling 0°/360° wrap),
+ * they merge into a dynamic "Группа (N) min–maxм" cluster evaluated cleanly against FOV.
+ */
+export function clusterCompassMarkers(
+  markers: ComputedMarker[],
+  cameraYaw: number,
+  settings: CompassSettings,
+  thresholdDeg = CLUSTER_THRESHOLD_DEG,
+): CompassDisplayItem[] {
+  const active = markers
+    .filter((m) => m.decayAlpha > 0.01)
+    .sort((a, b) => a.bearing - b.bearing);
+
+  if (active.length === 0) return [];
+
+  const groups: ComputedMarker[][] = [];
+  for (const marker of active) {
+    const lastGroup = groups[groups.length - 1];
+    if (!lastGroup) {
+      groups.push([marker]);
+      continue;
+    }
+
+    const seed = lastGroup[0];
+    if (Math.abs(shortestSignedAngle(marker.bearing, seed.bearing)) <= thresholdDeg) {
+      lastGroup.push(marker);
+    } else {
+      groups.push([marker]);
+    }
+  }
+
+  // Merge wrap-around across North (358°..2°) if seam distance fits within thresholdDeg
+  if (groups.length > 1) {
+    const firstGroup = groups[0];
+    const lastGroup = groups[groups.length - 1];
+    const firstSeed = firstGroup[0].bearing;
+    const lastTail = lastGroup[lastGroup.length - 1].bearing;
+    const lastSeed = lastGroup[0].bearing;
+
+    if (
+      Math.abs(shortestSignedAngle(firstSeed, lastSeed)) <= thresholdDeg &&
+      Math.abs(shortestSignedAngle(firstGroup[firstGroup.length - 1].bearing, lastTail)) <=
+        thresholdDeg * 1.5
+    ) {
+      firstGroup.unshift(...lastGroup);
+      groups.pop();
+    }
+  }
+
+  const effectiveFov = getEffectiveFov(settings);
+  const displayItems: CompassDisplayItem[] = [];
+
+  for (const members of groups) {
+    if (members.length === 1) {
+      const m = members[0];
+      if (m.fovAlpha * m.decayAlpha <= 0.02) continue;
+      displayItems.push({
+        kind: 'single',
+        id: m.bot.id,
+        marker: m,
+        bearing: m.bearing,
+        deltaYaw: m.deltaYaw,
+        distance: m.distance,
+        fovAlpha: m.fovAlpha,
+        decayAlpha: m.decayAlpha,
+        isFlashing: m.isFlashing,
+      });
+      continue;
+    }
+
+    // Circular mean bearing for multi-player cluster centroid
+    let sinSum = 0;
+    let cosSum = 0;
+    let minDist = Infinity;
+    let maxDist = 0;
+    let maxDecay = 0;
+    let anyFlashing = false;
+
+    for (const m of members) {
+      const rad = (m.bearing * Math.PI) / 180;
+      sinSum += Math.sin(rad);
+      cosSum += Math.cos(rad);
+      const roundedDist = Math.round(m.distance);
+      if (roundedDist < minDist) minDist = roundedDist;
+      if (roundedDist > maxDist) maxDist = roundedDist;
+      if (m.decayAlpha > maxDecay) maxDecay = m.decayAlpha;
+      if (m.isFlashing) anyFlashing = true;
+    }
+
+    const centroidBearing = normalizeAngle360((Math.atan2(sinSum, cosSum) * 180) / Math.PI);
+    const deltaYaw = shortestSignedAngle(centroidBearing, cameraYaw);
+    const fovAlpha = computeFovAlpha(
+      Math.abs(deltaYaw),
+      effectiveFov,
+      settings.fovOcclusionEnabled,
+    );
+
+    if (fovAlpha * maxDecay <= 0.02) continue;
+
+    const count = members.length;
+    const distRange = minDist === maxDist ? `${minDist}м` : `${minDist}–${maxDist}м`;
+    const label = `Группа (${count}) ${distRange}`;
+
+    const groupItem: GroupCompassDisplayItem = {
+      kind: 'group',
+      id: `group-${members.map((m) => m.bot.id).join('-')}`,
+      count,
+      members,
+      centroidBearing,
+      deltaYaw,
+      minDistance: minDist,
+      maxDistance: maxDist,
+      fovAlpha,
+      decayAlpha: maxDecay,
+      isFlashing: anyFlashing,
+      label,
+    };
+
+    displayItems.push(groupItem);
+  }
+
+  return displayItems;
 }

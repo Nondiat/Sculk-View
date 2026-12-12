@@ -1,6 +1,7 @@
 package com.sculkcompass.config;
 
 import com.sculkcompass.hud.SculkCompassHudRenderer;
+import com.sculkcompass.tracker.SoundTrackerManager;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -8,12 +9,17 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public class SculkConfigScreen extends Screen {
+    private static final int[] PREVIEW_MODES = {0, 2, 4, 6, 7, -1};
+
     private final Screen parent;
     private final SculkCompassConfig cfg;
 
     private float previewYaw = 15.0f;
     private float previewPitch = 4.0f;
-    private boolean showDemoMarkers = true;
+    private int previewModeIndex = 0; // 0 = 3 targets, 2/4/6/7 = group count, -1 = hidden
+    private Integer customGroupCount = null;
+    private int lastJoinDirSign = 1;
+    private SculkCompassHudRenderer.PreviewApproachAnim activeApproach = null;
     private long demoFlashUntilMs = 0L;
 
     private int leftX;
@@ -24,11 +30,13 @@ public class SculkConfigScreen extends Screen {
     private int stageH;
 
     private ConfigSlider pitchPreviewSlider;
+    private Button previewModeBtn;
 
     public SculkConfigScreen(Screen parent) {
         super(Component.literal("Sculk Compass 1.0+26.3 — Настройки"));
         this.parent = parent;
         this.cfg = SculkCompassConfig.get();
+        SculkCompassHudRenderer.resetPreviewAnimations();
     }
 
     @Override
@@ -111,7 +119,7 @@ public class SculkConfigScreen extends Screen {
 
         y += row;
 
-        // Row 4: Scale (0.75-1.60x) + Offset Y above hotbar
+        // Row 4: Scale (0.75-1.60x) + Render Quality Mode (Пиксели / Обычный / Ультра)
         addRenderableWidget(new ConfigSlider(
                 leftX, y, w, h,
                 "Масштаб",
@@ -122,15 +130,13 @@ public class SculkConfigScreen extends Screen {
                 }
         ));
 
-        addRenderableWidget(new ConfigSlider(
-                col2X, y, w, h,
-                "Высота Y",
-                (cfg.offsetY - 12.0) / 78.0,
-                v -> {
-                    cfg.offsetY = Math.round(12.0f + (float) v * 78.0f);
-                    return cfg.offsetY + "px";
+        addRenderableWidget(Button.builder(
+                Component.literal("Качество: " + cfg.getQualityDisplay()),
+                btn -> {
+                    cfg.cycleQualityMode();
+                    btn.setMessage(Component.literal("Качество: " + cfg.getQualityDisplay()));
                 }
-        ));
+        ).bounds(col2X, y, w, h).build());
 
         y += row;
 
@@ -241,11 +247,11 @@ public class SculkConfigScreen extends Screen {
 
         // RIGHT COLUMN: Live Interactive Compass Preview Stage + Preview Sliders
         this.stageY = 34;
-        this.stageH = Math.max(96, this.height - 106);
+        this.stageH = Math.max(84, this.height - 127);
 
         int rGap = 5;
         int rHalfW = (this.rightW - rGap) / 2;
-        int pCtrlY = this.stageY + this.stageH + 6;
+        int pCtrlY = this.stageY + this.stageH + 5;
 
         // Preview Yaw & Pitch Sliders
         addRenderableWidget(new ConfigSlider(
@@ -268,33 +274,63 @@ public class SculkConfigScreen extends Screen {
                 }
         ));
 
-        int pBtnY = pCtrlY + 21;
-        int thirdW = (this.rightW - rGap * 3) / 4;
+        int pBtnY1 = pCtrlY + 21;
+        int thirdW = (this.rightW - rGap * 2) / 3;
 
         addRenderableWidget(Button.builder(
-                Component.literal(showDemoMarkers ? "Метки: Да" : "Метки: Нет"),
+                Component.literal("+1 слева"),
+                btn -> triggerDirectionalJoin(true)
+        ).bounds(rightX, pBtnY1, thirdW, h).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal("+1 справа"),
+                btn -> triggerDirectionalJoin(false)
+        ).bounds(rightX + thirdW + rGap, pBtnY1, thirdW, h).build());
+
+        this.previewModeBtn = addRenderableWidget(Button.builder(
+                Component.literal(getPreviewModeButtonLabel()),
                 btn -> {
-                    showDemoMarkers = !showDemoMarkers;
-                    btn.setMessage(Component.literal(showDemoMarkers ? "Метки: Да" : "Метки: Нет"));
+                    customGroupCount = null;
+                    activeApproach = null;
+                    previewModeIndex = (previewModeIndex + 1) % PREVIEW_MODES.length;
+                    SculkCompassHudRenderer.resetPreviewAnimations();
+                    btn.setMessage(Component.literal(getPreviewModeButtonLabel()));
                 }
-        ).bounds(rightX, pBtnY, thirdW, h).build());
+        ).bounds(rightX + (thirdW + rGap) * 2, pBtnY1, this.rightW - (thirdW + rGap) * 2, h).build());
+
+        int pBtnY2 = pBtnY1 + 21;
+        int quadW = (this.rightW - rGap * 3) / 4;
 
         addRenderableWidget(Button.builder(
                 Component.literal("Мигнуть"),
                 btn -> demoFlashUntilMs = System.currentTimeMillis() + cfg.flashDurationMs
-        ).bounds(rightX + (thirdW + rGap), pBtnY, thirdW, h).build());
+        ).bounds(rightX, pBtnY2, quadW, h).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("-10°"),
                 btn -> setPreviewPitch(-10.0f)
-        ).bounds(rightX + (thirdW + rGap) * 2, pBtnY, thirdW, h).build());
+        ).bounds(rightX + (quadW + rGap), pBtnY2, quadW, h).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal("0°"),
+                btn -> setPreviewPitch(0.0f)
+        ).bounds(rightX + (quadW + rGap) * 2, pBtnY2, quadW, h).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("+75°"),
                 btn -> setPreviewPitch(75.0f)
-        ).bounds(rightX + (thirdW + rGap) * 3, pBtnY, thirdW, h).build());
+        ).bounds(rightX + (quadW + rGap) * 3, pBtnY2, this.rightW - (quadW + rGap) * 3, h).build());
 
-        // Bottom Done / Save button
+        // Bottom bar: "Редактор HUD" button + "Сохранить и закрыть" button
+        addRenderableWidget(Button.builder(
+                Component.literal("Редактор HUD"),
+                btn -> {
+                    if (this.minecraft != null) {
+                        this.minecraft.gui.setScreen(new HudEditorScreen(this));
+                    }
+                }
+        ).bounds(leftX, this.height - 24, w, h).build());
+
         addRenderableWidget(Button.builder(
                 Component.literal("Сохранить и закрыть"),
                 btn -> {
@@ -303,7 +339,50 @@ public class SculkConfigScreen extends Screen {
                         this.minecraft.gui.setScreen(this.parent);
                     }
                 }
-        ).bounds(leftX, this.height - 24, leftW, h).build());
+        ).bounds(col2X, this.height - 24, w, h).build());
+    }
+
+    private void triggerDirectionalJoin(boolean fromLeft) {
+        if (PREVIEW_MODES[previewModeIndex] < 0) {
+            previewModeIndex = 1;
+        }
+        int base = customGroupCount != null
+                ? customGroupCount
+                : (PREVIEW_MODES[previewModeIndex] >= 2 ? PREVIEW_MODES[previewModeIndex] : 1);
+        int nextCount = base >= 8 ? 2 : base + 1;
+        customGroupCount = nextCount;
+        if (nextCount == 2) {
+            SculkCompassHudRenderer.resetPreviewAnimations();
+        }
+        if (this.previewModeBtn != null) {
+            this.previewModeBtn.setMessage(Component.literal(getPreviewModeButtonLabel()));
+        }
+
+        float clusterDelta = SoundTrackerManager.shortestSignedAngle(225.0f, previewYaw);
+        double clusterRad = Math.toRadians(clusterDelta - 90.0);
+        double tangentX = -Math.sin(clusterRad);
+        int leftBearingSign = Math.abs(tangentX) > 0.15 ? (tangentX < 0.0 ? 1 : -1) : -1;
+        int dirSign = fromLeft ? leftBearingSign : -leftBearingSign;
+        lastJoinDirSign = dirSign;
+
+        long now = System.currentTimeMillis();
+        activeApproach = new SculkCompassHudRenderer.PreviewApproachAnim(
+                SoundTrackerManager.normalize360(225.0f + dirSign * 14.0f),
+                SoundTrackerManager.normalize360(225.0f + dirSign * 1.6f),
+                now,
+                420L,
+                dirSign
+        );
+    }
+
+    private String getPreviewModeButtonLabel() {
+        if (customGroupCount != null) {
+            return "Гр. (" + customGroupCount + ")";
+        }
+        int mode = PREVIEW_MODES[previewModeIndex];
+        if (mode < 0) return "Метки: Нет";
+        if (mode == 0) return "Метки: 3";
+        return "Гр.: " + mode;
     }
 
     private void setPreviewPitch(float targetPitch) {
@@ -321,7 +400,7 @@ public class SculkConfigScreen extends Screen {
         graphics.text(this.font, this.title, this.leftX, 14, 0xFF22D3EE, true);
 
         float effectiveTilt = cfg.computeEffectiveTiltDeg(previewPitch);
-        String previewHeader = String.format("Превью · Наклон %.1f°", effectiveTilt);
+        String previewHeader = String.format("Превью · %s · %.1f°", cfg.getQualityDisplay(), effectiveTilt);
         graphics.text(this.font, previewHeader, this.rightX, 14, 0xFFD6CFBE, true);
 
         // Right-side Live Compass Stage Box
@@ -342,7 +421,15 @@ public class SculkConfigScreen extends Screen {
             float maxSafeScale = Math.min(cfg.scale, Math.max(0.65f, (this.rightW - 22.0f) / 210.0f));
             float cx = x0 + this.rightW * 0.5f;
             float cy = y0 + this.stageH * 0.5f;
-            boolean demoFlashing = System.currentTimeMillis() < demoFlashUntilMs;
+            long now = System.currentTimeMillis();
+            boolean demoFlashing = now < demoFlashUntilMs;
+            int mode = PREVIEW_MODES[previewModeIndex];
+            int effectiveClusterCount = customGroupCount != null ? customGroupCount : Math.max(0, mode);
+
+            SculkCompassHudRenderer.PreviewApproachAnim approachToPass =
+                    (activeApproach != null && now < activeApproach.startTimeMs() + activeApproach.durationMs())
+                            ? activeApproach
+                            : new SculkCompassHudRenderer.PreviewApproachAnim(225.0f, 225.0f, 0L, 1L, lastJoinDirSign);
 
             SculkCompassHudRenderer.renderCompassPreview(
                     graphics,
@@ -354,8 +441,10 @@ public class SculkConfigScreen extends Screen {
                     previewPitch,
                     maxSafeScale,
                     cfg,
-                    showDemoMarkers,
-                    demoFlashing
+                    mode >= 0 || customGroupCount != null,
+                    effectiveClusterCount,
+                    demoFlashing,
+                    approachToPass
             );
 
             graphics.disableScissor();

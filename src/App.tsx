@@ -4,10 +4,11 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Compass, Sliders, Volume2 } from 'lucide-react';
+import { Compass, Download, Sliders, Volume2 } from 'lucide-react';
 import { InspectorPanel } from './components/InspectorPanel';
 import { MinecraftViewport } from './components/MinecraftViewport';
 import { ModSettingsModal } from './components/ModSettingsModal';
+import { ShaderBuilderModal } from './components/ShaderBuilderModal';
 import type {
   AcousticRipple,
   BotPlayer,
@@ -17,6 +18,8 @@ import type {
   SoundKind,
 } from './types/compass';
 import {
+  DEFAULT_HUD_X,
+  DEFAULT_HUD_Y,
   computeBearingAndDistance,
   computeMarkers,
   normalizeAngle360,
@@ -64,8 +67,23 @@ const INITIAL_BOTS: BotPlayer[] = [
   },
 ];
 
+const EXTRA_BOT_STYLES: { prefix: string; color: string; hairColor: string }[] = [
+  { prefix: 'SculkRunner', color: '#2DD4BF', hairColor: '#115E59' },
+  { prefix: 'NetherFox', color: '#FB923C', hairColor: '#9A3412' },
+  { prefix: 'EchoScout', color: '#38BDF8', hairColor: '#0369A1' },
+  { prefix: 'Amethyst', color: '#C084FC', hairColor: '#6B21A8' },
+  { prefix: 'DeepSlime', color: '#4ADE80', hairColor: '#166534' },
+  { prefix: 'RedstonePro', color: '#F87171', hairColor: '#991B1B' },
+  { prefix: 'GoldRush', color: '#FACC15', hairColor: '#854D0E' },
+  { prefix: 'VoidWalk', color: '#818CF8', hairColor: '#3730A3' },
+];
+
 const DEFAULT_SETTINGS: CompassSettings = {
+  enabled: true,
   locale: 'ru',
+  qualityMode: 'standard',
+  hudX: DEFAULT_HUD_X,
+  hudY: DEFAULT_HUD_Y,
   fovMode: 'auto',
   gameClientFov: 85,
   manualFov: 85,
@@ -76,7 +94,7 @@ const DEFAULT_SETTINGS: CompassSettings = {
   tiltMode: 'dynamic',
   tiltDeg: 56,
   scale: 1.3,
-  offsetY: 26,
+  offsetY: 44,
   bgOpacity: 0.8,
   northArrowOpacity: 0.9,
   fovOcclusionEnabled: true,
@@ -115,9 +133,18 @@ export default function App() {
   const [botsMoving, setBotsMoving] = useState<boolean>(false);
   const [autoFootsteps, setAutoFootsteps] = useState<boolean>(true);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [isHudEditorOpen, setIsHudEditorOpen] = useState<boolean>(false);
+  const [returnToSettingsAfterHud, setReturnToSettingsAfterHud] = useState<boolean>(false);
   const [isArenaOpen, setIsArenaOpen] = useState<boolean>(false);
+  const [isShaderBuilderOpen, setIsShaderBuilderOpen] = useState<boolean>(false);
   const isSettingsOpenRef = useRef<boolean>(false);
   isSettingsOpenRef.current = isSettingsOpen;
+  const isHudEditorOpenRef = useRef<boolean>(false);
+  isHudEditorOpenRef.current = isHudEditorOpen;
+  const returnToSettingsAfterHudRef = useRef<boolean>(false);
+  returnToSettingsAfterHudRef.current = returnToSettingsAfterHud;
+  const isShaderBuilderOpenRef = useRef<boolean>(false);
+  isShaderBuilderOpenRef.current = isShaderBuilderOpen;
 
   const [simTime, setSimTime] = useState<number>(0);
   const simTimeRef = useRef<number>(0);
@@ -183,6 +210,125 @@ export default function App() {
     setBots((prev) => prev.map((b) => (b.id === botId ? { ...b, x, z } : b)));
   }, []);
 
+  const nextBotSerialRef = useRef<number>(5);
+
+  const handleAddBot = useCallback(
+    (customX?: number, customZ?: number) => {
+      const serial = nextBotSerialRef.current++;
+      const style = EXTRA_BOT_STYLES[(serial - 5) % EXTRA_BOT_STYLES.length];
+      const curSelf = selfPosRef.current;
+
+      let spawnX: number;
+      let spawnZ: number;
+      if (customX !== undefined && customZ !== undefined) {
+        spawnX = Math.max(-68, Math.min(68, customX));
+        spawnZ = Math.max(-68, Math.min(68, customZ));
+      } else {
+        // Spawn behind/to the side of observer within hearing range so it shows immediately on the compass
+        const spreadDeg = ((serial * 47) % 180) + 95;
+        const bearingRad = (normalizeAngle360(cameraYawRef.current + spreadDeg) * Math.PI) / 180;
+        const maxDist = Math.max(14, Math.min(34, settings.hearingRadius - 4));
+        const dist = 14 + ((serial * 5.7) % Math.max(4, maxDist - 14));
+        spawnX = Math.max(-64, Math.min(64, curSelf.x + Math.sin(bearingRad) * dist));
+        spawnZ = Math.max(-64, Math.min(64, curSelf.z - Math.cos(bearingRad) * dist));
+      }
+
+      const newId = `bot-${Date.now()}-${serial}`;
+      const newBot: BotPlayer = {
+        id: newId,
+        name: `${style.prefix}_${serial}`,
+        color: style.color,
+        hairColor: style.hairColor,
+        x: spawnX,
+        z: spawnZ,
+        lastSoundKind: 'Шаги',
+      };
+
+      botMotionRef.current[newId] = {
+        headingRad: (serial * 1.37) % (Math.PI * 2),
+        speed: 3.4 + (serial % 4) * 0.25,
+        nextStepAt: simTimeRef.current + 2600 + (serial % 5) * 450,
+      };
+
+      const nextBots = [...botsRef.current, newBot];
+      botsRef.current = nextBots;
+      setBots(nextBots);
+      setSelectedBotId(newId);
+
+      const nowSim = simTimeRef.current;
+      const { distance, bearing } = computeBearingAndDistance(spawnX, spawnZ, curSelf.x, curSelf.z);
+      const deltaYaw = shortestSignedAngle(bearing, cameraYawRef.current);
+      const heard = distance <= settings.hearingRadius && distance < settings.resetDistance;
+
+      setRipples((prev) => [
+        ...prev,
+        {
+          id: `${newId}-${nowSim}`,
+          x: spawnX,
+          z: spawnZ,
+          color: style.color,
+          heard,
+          createdAt: nowSim,
+        },
+      ]);
+
+      if (heard) {
+        if (settings.enabled && settings.sculkSoundEnabled) {
+          playSculkSensorSound(deltaYaw, settings.sculkSoundVolume);
+        }
+        const nextExpiresAt = nowSim + settings.retentionMinutes * 60_000;
+        const nextSolidUntil = Math.min(nextExpiresAt, nowSim + INITIAL_SOLID_WINDOW_MS);
+        setDetections((prev) => ({
+          ...prev,
+          [newId]: {
+            botId: newId,
+            detectedAt: nowSim,
+            flashUntil: nowSim + settings.flashDurationMs,
+            solidUntil: nextSolidUntil,
+            expiresAt: nextExpiresAt,
+            lastSoundKind: 'Шаги',
+          },
+        }));
+      }
+
+      setLastFeedback(
+        `Добавлен игрок ${newBot.name} (${Math.round(distance)}м)${heard ? ' — замечен на компасе.' : ' — вне слуха.'}`,
+      );
+    },
+    [
+      settings.enabled,
+      settings.flashDurationMs,
+      settings.hearingRadius,
+      settings.resetDistance,
+      settings.retentionMinutes,
+      settings.sculkSoundEnabled,
+      settings.sculkSoundVolume,
+    ],
+  );
+
+  const handleRemoveBot = useCallback((botId: string) => {
+    if (botsRef.current.length <= 1) return;
+    const removed = botsRef.current.find((b) => b.id === botId);
+    const nextBots = botsRef.current.filter((b) => b.id !== botId);
+    botsRef.current = nextBots;
+    setBots(nextBots);
+    delete botMotionRef.current[botId];
+
+    setDetections((prev) => {
+      if (!(botId in prev)) return prev;
+      const copy = { ...prev };
+      delete copy[botId];
+      return copy;
+    });
+
+    setSelectedBotId((prevSelected) =>
+      prevSelected === botId ? nextBots[0]?.id ?? '' : prevSelected,
+    );
+    if (removed) {
+      setLastFeedback(`Игрок ${removed.name} удалён с карты.`);
+    }
+  }, []);
+
   const handleTriggerSound = useCallback(
     (botId: string, kind?: SoundKind) => {
       const bot = botsRef.current.find((b) => b.id === botId);
@@ -224,7 +370,7 @@ export default function App() {
 
       if (!isBufferActive) {
         // Play directional Sculk-sensor cue and flash ONCE only when buffer wasn't active (or had ended)
-        if (settings.sculkSoundEnabled) {
+        if (settings.enabled && settings.sculkSoundEnabled) {
           playSculkSensorSound(deltaYaw, settings.sculkSoundVolume);
         }
 
@@ -274,6 +420,7 @@ export default function App() {
       }
     },
     [
+      settings.enabled,
       settings.hearingRadius,
       settings.resetDistance,
       settings.flashDurationMs,
@@ -471,10 +618,10 @@ export default function App() {
   }, [bots, simTime, settings.resetDistance, selfPos.x, selfPos.z]);
 
   useEffect(() => {
-    if (isSettingsOpen) {
+    if (isSettingsOpen || isShaderBuilderOpen || isHudEditorOpen) {
       pressedKeysRef.current.clear();
     }
-  }, [isSettingsOpen]);
+  }, [isSettingsOpen, isShaderBuilderOpen, isHudEditorOpen]);
 
   useEffect(() => {
     const isFormTarget = (target: EventTarget | null) =>
@@ -483,11 +630,35 @@ export default function App() {
       target instanceof HTMLSelectElement;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isFormTarget(e.target)) return;
+      if (isFormTarget(e.target)) {
+        if (e.code === 'Escape' && isShaderBuilderOpenRef.current) {
+          setIsShaderBuilderOpen(false);
+        }
+        return;
+      }
 
       if (e.code === 'KeyK') {
         e.preventDefault();
+        if (isHudEditorOpenRef.current) {
+          setIsHudEditorOpen(false);
+        }
         setIsSettingsOpen((v) => !v);
+        return;
+      }
+
+      if (e.code === 'Escape' && isHudEditorOpenRef.current) {
+        e.preventDefault();
+        setIsHudEditorOpen(false);
+        if (returnToSettingsAfterHudRef.current) {
+          setReturnToSettingsAfterHud(false);
+          setIsSettingsOpen(true);
+        }
+        return;
+      }
+
+      if (e.code === 'Escape' && isShaderBuilderOpenRef.current) {
+        e.preventDefault();
+        setIsShaderBuilderOpen(false);
         return;
       }
 
@@ -497,7 +668,7 @@ export default function App() {
         return;
       }
 
-      if (isSettingsOpenRef.current) return;
+      if (isSettingsOpenRef.current || isShaderBuilderOpenRef.current || isHudEditorOpenRef.current) return;
 
       if (e.key >= '1' && e.key <= '9') {
         setActiveSlot(Number(e.key) - 1);
@@ -556,6 +727,65 @@ export default function App() {
     setDetections({});
     setLastFeedback('Все активные метки сброшены.');
   }, []);
+
+  const handleClusterBots = useCallback(() => {
+    const curSelf = selfPosRef.current;
+    // Place all bots inside a tight 3.6° sector behind/right of observer so FOV doesn't hide them
+    const targetSectorBearing = normalizeAngle360(cameraYawRef.current + 135);
+    const distances = [14, 19, 24, 29, 34, 38, 41, 45];
+    const total = botsRef.current.length;
+
+    const updatedBots = botsRef.current.map((b, idx) => {
+      const offsetDeg = total > 1 ? -1.8 + (3.6 * idx) / (total - 1) : 0;
+      const bearing = targetSectorBearing + offsetDeg;
+      const rad = (bearing * Math.PI) / 180;
+      const d = Math.min(settings.hearingRadius - 2, distances[idx % distances.length]);
+      return {
+        ...b,
+        x: curSelf.x + Math.sin(rad) * d,
+        z: curSelf.z - Math.cos(rad) * d,
+      };
+    });
+
+    botsRef.current = updatedBots;
+    setBots(updatedBots);
+
+    const nowSim = simTimeRef.current;
+    const nextExpiresAt = nowSim + settings.retentionMinutes * 60_000;
+    const nextSolidUntil = Math.min(nextExpiresAt, nowSim + INITIAL_SOLID_WINDOW_MS);
+    const nextDetections: Record<string, DetectionRecord> = {};
+    updatedBots.forEach((b) => {
+      nextDetections[b.id] = {
+        botId: b.id,
+        detectedAt: nowSim,
+        flashUntil: nowSim + settings.flashDurationMs,
+        solidUntil: nextSolidUntil,
+        expiresAt: nextExpiresAt,
+        lastSoundKind: 'Шаги',
+      };
+    });
+    setDetections(nextDetections);
+    setLastFeedback('Все игроки собраны в сектор 5° — отображается метка «Группа».');
+  }, [settings.hearingRadius, settings.retentionMinutes, settings.flashDurationMs]);
+
+  const handleOpenHudEditorFromSettings = useCallback(() => {
+    setReturnToSettingsAfterHud(true);
+    setIsSettingsOpen(false);
+    setIsHudEditorOpen(true);
+  }, []);
+
+  const handleOpenHudEditorFromArena = useCallback(() => {
+    setReturnToSettingsAfterHud(false);
+    setIsHudEditorOpen(true);
+  }, []);
+
+  const handleCloseHudEditor = useCallback(() => {
+    setIsHudEditorOpen(false);
+    if (returnToSettingsAfterHud) {
+      setReturnToSettingsAfterHud(false);
+      setIsSettingsOpen(true);
+    }
+  }, [returnToSettingsAfterHud]);
 
   const computedMarkers = useMemo(
     () => computeMarkers(bots, detections, cameraYaw, simTime, settings, selfPos.x, selfPos.z),
@@ -635,6 +865,20 @@ export default function App() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
+            onClick={() => setIsShaderBuilderOpen(true)}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              isShaderBuilderOpen
+                ? 'bg-[#123242] border-[#22D3EE]/55 text-[#67E8F9]'
+                : 'bg-[#08131C] hover:bg-[#0D1E2C] border-[#22D3EE]/30 text-[#67E8F9]'
+            }`}
+            title="Настроить HEX-цвет, туман и скачать Sculk-Echo .zip для Iris"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Шейдер .zip</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsArenaOpen((v) => !v)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               isArenaOpen
@@ -679,10 +923,15 @@ export default function App() {
             markers={computedMarkers}
             ripples={ripples}
             settings={settings}
+            onUpdateSettings={handleUpdateSettings}
             activeSlot={activeSlot}
             onSelectSlot={setActiveSlot}
             botsMoving={botsMoving}
-            disablePointerLock={isSettingsOpen || isArenaOpen}
+            disablePointerLock={
+              isSettingsOpen || isArenaOpen || isShaderBuilderOpen || isHudEditorOpen
+            }
+            isHudEditorOpen={isHudEditorOpen}
+            onCloseHudEditor={handleCloseHudEditor}
           />
         </section>
 
@@ -705,7 +954,11 @@ export default function App() {
               selectedBotId={selectedBotId}
               onSelectBot={setSelectedBotId}
               onMoveBot={handleMoveBot}
+              onAddBot={handleAddBot}
+              onRemoveBot={handleRemoveBot}
               onTriggerSound={handleTriggerSound}
+              onClusterBots={handleClusterBots}
+              onOpenHudEditor={handleOpenHudEditorFromArena}
               onAdvanceTime={handleAdvanceTime}
               onClearDetections={handleClearDetections}
               lastFeedback={lastFeedback}
@@ -723,6 +976,7 @@ export default function App() {
       <ModSettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
+        onOpenHudEditor={handleOpenHudEditorFromSettings}
         settings={settings}
         onUpdateSettings={handleUpdateSettings}
         onResetDefaults={() => setSettings(DEFAULT_SETTINGS)}
@@ -731,6 +985,12 @@ export default function App() {
         onChangeYaw={setCameraYaw}
         onChangePitch={setCameraPitch}
         liveMarkers={computedMarkers}
+      />
+
+      {/* Shaderpack Customizer & HEX Exporter Modal */}
+      <ShaderBuilderModal
+        isOpen={isShaderBuilderOpen}
+        onClose={() => setIsShaderBuilderOpen(false)}
       />
     </div>
   );

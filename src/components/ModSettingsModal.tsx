@@ -1,13 +1,16 @@
-import React, { useMemo, useState } from 'react';
-import { Sliders, X, RotateCcw, Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Sliders, X, RotateCcw, Sparkles, Move, Crosshair } from 'lucide-react';
 import type {
   CardinalLocale,
+  CompassQualityMode,
   CompassSettings,
   ComputedMarker,
   FovMode,
   TiltMode,
 } from '../types/compass';
 import {
+  DEFAULT_HUD_X,
+  DEFAULT_HUD_Y,
   computeEffectiveTiltDeg,
   getEffectiveFov,
   normalizeAngle360,
@@ -18,6 +21,7 @@ import { SculkCompass3D } from './SculkCompass3D';
 interface ModSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenHudEditor: () => void;
   settings: CompassSettings;
   onUpdateSettings: (patch: Partial<CompassSettings>) => void;
   onResetDefaults: () => void;
@@ -35,9 +39,33 @@ const CLIENT_FOV_PRESETS = [
   { label: '110°', value: 110 },
 ];
 
+const PREVIEW_MARKER_MODES: { id: string; label: string; clusterCount: number }[] = [
+  { id: 'single3', label: 'Метки: 3 цели', clusterCount: 0 },
+  { id: 'group2', label: 'Гр. (2)', clusterCount: 2 },
+  { id: 'group4', label: 'Гр. (4)', clusterCount: 4 },
+  { id: 'group6', label: 'Гр. (6)', clusterCount: 6 },
+  { id: 'group7', label: 'Гр. (7+)', clusterCount: 7 },
+  { id: 'off', label: 'Метки: Выкл', clusterCount: -1 },
+];
+
+const QUALITY_OPTIONS: { id: CompassQualityMode; label: string }[] = [
+  { id: 'pixel', label: 'Пиксели' },
+  { id: 'standard', label: 'Обычный' },
+  { id: 'ultra', label: 'Ультра' },
+];
+
+interface ApproachAnim {
+  botIndex: number;
+  startBearing: number;
+  endBearing: number;
+  startTime: number;
+  durationMs: number;
+}
+
 export const ModSettingsModal: React.FC<ModSettingsModalProps> = ({
   isOpen,
   onClose,
+  onOpenHudEditor,
   settings,
   onUpdateSettings,
   onResetDefaults,
@@ -47,23 +75,139 @@ export const ModSettingsModal: React.FC<ModSettingsModalProps> = ({
   onChangePitch,
   liveMarkers,
 }) => {
-  const [showDemoMarkers, setShowDemoMarkers] = useState(true);
+  const [previewModeIdx, setPreviewModeIdx] = useState(0);
+  const [customGroupCount, setCustomGroupCount] = useState<number | null>(null);
+  const [activeApproach, setActiveApproach] = useState<ApproachAnim | null>(null);
+  const [approachNow, setApproachNow] = useState(0);
   const [demoFlashUntil, setDemoFlashUntil] = useState(0);
+  const [nowTick, setNowTick] = useState(0);
+
+  useEffect(() => {
+    if (demoFlashUntil <= Date.now()) return;
+    const ms = Math.max(16, demoFlashUntil - Date.now() + 20);
+    const id = window.setTimeout(() => setNowTick(Date.now()), ms);
+    return () => window.clearTimeout(id);
+  }, [demoFlashUntil]);
+
+  useEffect(() => {
+    if (!activeApproach) return;
+    let rafId = 0;
+
+    const tick = () => {
+      const now = Date.now();
+      setApproachNow(now);
+      if (now < activeApproach.startTime + activeApproach.durationMs) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setActiveApproach(null);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [activeApproach]);
 
   const effectiveFov = getEffectiveFov(settings);
   const effectiveTilt = computeEffectiveTiltDeg(settings, cameraPitch);
+  const activePreviewMode = PREVIEW_MARKER_MODES[previewModeIdx] ?? PREVIEW_MARKER_MODES[0];
+  const currentGroupCount =
+    customGroupCount ?? (activePreviewMode.clusterCount >= 2 ? activePreviewMode.clusterCount : 1);
+
+  const [lastJoinDirSign, setLastJoinDirSign] = useState<-1 | 1>(1);
+
+  const triggerDirectionalJoin = (side: 'left' | 'right') => {
+    if (activePreviewMode.clusterCount < 0) {
+      setPreviewModeIdx(1);
+    }
+    const base =
+      customGroupCount ?? (activePreviewMode.clusterCount >= 2 ? activePreviewMode.clusterCount : 1);
+    const nextCount = base >= 8 ? 2 : base + 1;
+    setCustomGroupCount(nextCount);
+
+    // Visual screen-X tangent for +bearing is (-sin(clusterRad)):
+    // when tangentX < 0, increasing bearing (+1) moves LEFT on screen.
+    const clusterDelta = shortestSignedAngle(225, cameraYaw);
+    const clusterRad = ((clusterDelta - 90) * Math.PI) / 180;
+    const tangentX = -Math.sin(clusterRad);
+    const leftBearingSign: -1 | 1 = Math.abs(tangentX) > 0.15 ? (tangentX < 0 ? 1 : -1) : -1;
+    const dirSign: -1 | 1 = side === 'left' ? leftBearingSign : (-leftBearingSign as -1 | 1);
+    setLastJoinDirSign(dirSign);
+
+    const now = Date.now();
+    setApproachNow(now);
+    setActiveApproach({
+      botIndex: nextCount - 1,
+      startBearing: normalizeAngle360(225 + dirSign * 14),
+      endBearing: normalizeAngle360(225 + dirSign * 1.6),
+      startTime: now,
+      durationMs: 420,
+    });
+  };
 
   const previewMarkers: ComputedMarker[] = useMemo(() => {
-    if (!showDemoMarkers) return [];
-    if (liveMarkers.length > 0 && demoFlashUntil <= Date.now()) {
+    const now = Date.now();
+    if (activePreviewMode.clusterCount < 0) return [];
+
+    // Use live world targets only when in standard mode with no custom group test active
+    if (
+      customGroupCount === null &&
+      activePreviewMode.clusterCount === 0 &&
+      liveMarkers.length > 0 &&
+      demoFlashUntil <= now
+    ) {
       return liveMarkers;
     }
 
-    const demoSpecs = [
-      { id: 'demo-1', name: 'Alex_PvP', color: '#22D3EE', hairColor: '#0E7490', bearing: 225, distance: 26 },
-      { id: 'demo-2', name: 'Steve_Miner', color: '#F59E0B', hairColor: '#92400E', bearing: 108, distance: 14 },
-      { id: 'demo-3', name: 'WardenBait', color: '#F43F5E', hairColor: '#881337', bearing: 170, distance: 35 },
-    ];
+    const demoSpecs =
+      currentGroupCount >= 2
+        ? [
+            ...Array.from({ length: currentGroupCount }).map((_, idx) => {
+              const dists = [14, 19, 24, 29, 34, 38, 41, 44];
+              // Place base members slightly offset away from the incoming joiner side, and settle joiner at dirSign * 1.6
+              const isLast = idx === currentGroupCount - 1;
+              const settledOffset = isLast
+                ? lastJoinDirSign * 1.6
+                : currentGroupCount === 2
+                  ? -lastJoinDirSign * 1.6
+                  : -1.5 + (3.0 * idx) / Math.max(1, currentGroupCount - 1);
+              let bearing = normalizeAngle360(225 + settledOffset);
+
+              if (activeApproach && activeApproach.botIndex === idx) {
+                const t = Math.max(
+                  0,
+                  Math.min(1, (approachNow - activeApproach.startTime) / activeApproach.durationMs),
+                );
+                const ease = 1 - Math.pow(1 - t, 2);
+                const delta = shortestSignedAngle(
+                  activeApproach.endBearing,
+                  activeApproach.startBearing,
+                );
+                bearing = normalizeAngle360(activeApproach.startBearing + delta * ease);
+              }
+
+              return {
+                id: `demo-grp-${idx}`,
+                name: isLast && activeApproach ? 'Joiner' : `Squad_${idx + 1}`,
+                color: isLast && activeApproach ? '#F59E0B' : '#22D3EE',
+                hairColor: isLast && activeApproach ? '#92400E' : '#0E7490',
+                bearing,
+                distance: dists[idx % dists.length],
+              };
+            }),
+            {
+              id: 'demo-solo',
+              name: 'Steve_Miner',
+              color: '#F59E0B',
+              hairColor: '#92400E',
+              bearing: 108,
+              distance: 18,
+            },
+          ]
+        : [
+            { id: 'demo-1', name: 'Alex_PvP', color: '#22D3EE', hairColor: '#0E7490', bearing: 225, distance: 26 },
+            { id: 'demo-2', name: 'Steve_Miner', color: '#F59E0B', hairColor: '#92400E', bearing: 108, distance: 14 },
+            { id: 'demo-3', name: 'WardenBait', color: '#F43F5E', hairColor: '#881337', bearing: 170, distance: 35 },
+          ];
 
     const halfFov = effectiveFov / 2;
     const isFlashingNow = Date.now() < demoFlashUntil;
@@ -109,7 +253,19 @@ export const ModSettingsModal: React.FC<ModSettingsModalProps> = ({
         solidRemainingMs: 80_000,
       };
     });
-  }, [showDemoMarkers, liveMarkers, demoFlashUntil, effectiveFov, cameraYaw, settings.fovOcclusionEnabled]);
+  }, [
+    activePreviewMode.clusterCount,
+    customGroupCount,
+    currentGroupCount,
+    activeApproach,
+    approachNow,
+    liveMarkers,
+    demoFlashUntil,
+    nowTick,
+    effectiveFov,
+    cameraYaw,
+    settings.fovOcclusionEnabled,
+  ]);
 
   if (!isOpen) return null;
 
@@ -159,9 +315,22 @@ export const ModSettingsModal: React.FC<ModSettingsModalProps> = ({
           <div className="lg:col-span-6 overflow-y-auto p-5 space-y-5 border-b lg:border-b-0 lg:border-r border-[#172B38]">
             {/* Visual & North Arrow */}
             <section className="space-y-3.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
-                Вид компаса и стрелка севера
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
+                  Вид компаса и стрелка севера
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onUpdateSettings({ enabled: !settings.enabled })}
+                  className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    settings.enabled
+                      ? 'bg-[#103242] border-[#22D3EE]/50 text-[#67E8F9]'
+                      : 'bg-[#08121B] border-[#1A3040] text-[#7D9AA6]'
+                  }`}
+                >
+                  Компас: {settings.enabled ? 'ВКЛ' : 'ВЫКЛ'}
+                </button>
+              </div>
 
               <div>
                 <label className="block text-xs text-[#9AB5C1] mb-1.5">
@@ -229,39 +398,73 @@ export const ModSettingsModal: React.FC<ModSettingsModalProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[#8CA8B5]">Масштаб</span>
-                    <span className="font-mono text-[#22D3EE]">
-                      {settings.scale.toFixed(2)}x
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.75}
-                    max={1.3}
-                    step={0.05}
-                    value={settings.scale}
-                    onChange={(e) => onUpdateSettings({ scale: Number(e.target.value) })}
-                    className="w-full sculk-slider"
-                  />
+              <div>
+                <label className="block text-xs text-[#9AB5C1] mb-1.5">
+                  Качество рендера компаса
+                </label>
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#050A0F] border border-[#172B38]">
+                  {QUALITY_OPTIONS.map((q) => (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => onUpdateSettings({ qualityMode: q.id })}
+                      className={`py-1.5 px-2 rounded-md text-[11px] font-semibold transition-colors ${
+                        settings.qualityMode === q.id
+                          ? 'bg-[#122D3C] text-[#22D3EE]'
+                          : 'text-[#7D9AA6] hover:text-[#D8E2E8]'
+                      }`}
+                    >
+                      {q.label}
+                    </button>
+                  ))}
                 </div>
+              </div>
 
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#8CA8B5]">Масштаб</span>
+                  <span className="font-mono text-[#22D3EE]">
+                    {settings.scale.toFixed(2)}x
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0.75}
+                  max={1.6}
+                  step={0.05}
+                  value={settings.scale}
+                  onChange={(e) => onUpdateSettings({ scale: Number(e.target.value) })}
+                  className="w-full sculk-slider"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#050A0F] border border-[#172B38]">
                 <div>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[#8CA8B5]">Высота</span>
-                    <span className="font-mono text-[#22D3EE]">{settings.offsetY} px</span>
+                  <div className="text-xs font-medium text-[#D6CFBE]">Позиция на HUD</div>
+                  <div className="font-mono text-[11px] text-[#7D9AA6] tabular-nums">
+                    X {Math.round(settings.hudX * 100)}% · Y {Math.round(settings.hudY * 100)}%
                   </div>
-                  <input
-                    type="range"
-                    min={8}
-                    max={56}
-                    step={2}
-                    value={settings.offsetY}
-                    onChange={(e) => onUpdateSettings({ offsetY: Number(e.target.value) })}
-                    className="w-full sculk-slider"
-                  />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateSettings({ hudX: DEFAULT_HUD_X, hudY: DEFAULT_HUD_Y })
+                    }
+                    title="Вернуть компас в стандартный центр над хотбаром"
+                    className="flex items-center gap-1 px-2 py-1.5 rounded-md bg-[#091520] hover:bg-[#102333] border border-[#1A3344] text-[11px] text-[#9AB5C1] transition-colors"
+                  >
+                    <Crosshair className="w-3 h-3 text-[#22D3EE]" />
+                    <span>Центр</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenHudEditor}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#103242] hover:bg-[#16445A] border border-[#22D3EE]/50 text-[11px] font-semibold text-[#67E8F9] transition-colors"
+                  >
+                    <Move className="w-3.5 h-3.5" />
+                    <span>Редактор HUD</span>
+                  </button>
                 </div>
               </div>
             </section>
@@ -499,8 +702,8 @@ export const ModSettingsModal: React.FC<ModSettingsModalProps> = ({
                   </div>
                   <input
                     type="range"
-                    min={0.1}
-                    max={0.3}
+                    min={0.05}
+                    max={0.4}
                     step={0.01}
                     value={settings.sculkSoundVolume}
                     onChange={(e) =>
@@ -515,21 +718,41 @@ export const ModSettingsModal: React.FC<ModSettingsModalProps> = ({
 
           {/* RIGHT COLUMN: Dedicated Live Compass Preview */}
           <div className="lg:col-span-6 flex flex-col justify-between p-5 bg-[#04080D]">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
                 Превью компаса
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setShowDemoMarkers((v) => !v)}
+                  onClick={() => triggerDirectionalJoin('left')}
+                  title="Запустить анимацию входа игрока в группу с левой стороны"
+                  className="px-2 py-1 rounded border border-[#22D3EE]/35 bg-[#0D2330] hover:bg-[#133244] text-[11px] font-medium text-[#67E8F9] transition-colors"
+                >
+                  +1 слева
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerDirectionalJoin('right')}
+                  title="Запустить анимацию входа игрока в группу с правой стороны"
+                  className="px-2 py-1 rounded border border-[#22D3EE]/35 bg-[#0D2330] hover:bg-[#133244] text-[11px] font-medium text-[#67E8F9] transition-colors"
+                >
+                  +1 справа
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomGroupCount(null);
+                    setActiveApproach(null);
+                    setPreviewModeIdx((idx) => (idx + 1) % PREVIEW_MARKER_MODES.length);
+                  }}
                   className={`px-2 py-1 rounded border text-[11px] font-medium transition-colors ${
-                    showDemoMarkers
+                    activePreviewMode.clusterCount >= 0
                       ? 'bg-[#102836] border-[#22D3EE]/40 text-[#67E8F9]'
                       : 'bg-[#08121B] border-[#1A3040] text-[#7D9AA6]'
                   }`}
                 >
-                  {showDemoMarkers ? 'Метки: Вкл' : 'Метки: Выкл'}
+                  {customGroupCount !== null ? `Гр. (${customGroupCount})` : activePreviewMode.label}
                 </button>
                 <button
                   type="button"
@@ -543,37 +766,30 @@ export const ModSettingsModal: React.FC<ModSettingsModalProps> = ({
             </div>
 
             {/* Live Compass Stage */}
-            <div className="relative flex-1 min-h-[250px] flex flex-col items-center justify-center rounded-xl border border-[#172B38] bg-[radial-gradient(circle_at_50%_45%,rgba(20,184,166,0.12),rgba(4,9,14,0.96)_72%)] overflow-hidden">
+            <div className="relative flex-1 min-h-[260px] flex flex-col items-center justify-center rounded-xl border border-[#172B38] bg-[radial-gradient(circle_at_50%_45%,rgba(20,184,166,0.12),rgba(4,9,14,0.96)_72%)] overflow-hidden">
               <div className="absolute top-3 left-3 right-3 flex items-center justify-between font-mono text-[10px] text-[#7D9AA6]">
-                <span>Yaw {Math.round(normalizeAngle360(cameraYaw))}°</span>
+                <span>
+                  {QUALITY_OPTIONS.find((q) => q.id === settings.qualityMode)?.label} · Yaw{' '}
+                  {Math.round(normalizeAngle360(cameraYaw))}°
+                </span>
                 <span>
                   Pitch {cameraPitch > 0 ? `+${Math.round(cameraPitch)}` : Math.round(cameraPitch)}° · Наклон{' '}
                   <strong className="text-[#22D3EE]">{effectiveTilt.toFixed(1)}°</strong>
                 </span>
               </div>
 
-              <div className="py-6">
-                <SculkCompass3D
-                  cameraYaw={cameraYaw}
-                  cameraPitch={cameraPitch}
-                  markers={previewMarkers}
-                  settings={settings}
-                />
-              </div>
-
-              {/* Subtle simulated hotbar bar below compass to visualize offsetY */}
-              <div
-                className="flex items-center gap-0.5 px-1.5 py-1 rounded border border-[#1B2F3C] bg-[#060C13]/85 opacity-60"
-                style={{ marginTop: `${Math.max(4, Math.round(settings.offsetY * 0.45))}px` }}
-              >
-                {Array.from({ length: 9 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className={`w-5 h-5 border ${
-                      idx === 1 ? 'border-[#22D3EE] bg-[#102634]' : 'border-[#162733] bg-[#09121B]'
-                    }`}
+              <div className="py-2 flex items-center justify-center min-h-[224px]">
+                {settings.enabled ? (
+                  <SculkCompass3D
+                    cameraYaw={cameraYaw}
+                    cameraPitch={cameraPitch}
+                    markers={previewMarkers}
+                    settings={settings}
+                    maxScale={1.15}
                   />
-                ))}
+                ) : (
+                  <span className="font-mono text-xs text-[#6B8E9B]">Компас выключен</span>
+                )}
               </div>
             </div>
 
