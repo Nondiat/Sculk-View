@@ -2,7 +2,6 @@ name: Build Sculk Compass (Fabric 26.3)
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -10,6 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+
+    defaults:
+      run:
+        working-directory: ./fabric-mod
 
     steps:
       - name: Checkout repository
@@ -25,6 +28,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
+          gradle-home-cache-cleanup: true
 
       - name: Build Fabric Mod JAR
         run: gradle build --no-daemon
@@ -33,5 +37,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sculk-compass-fabric-26.3
-          path: build/libs/*.jar
+          path: fabric-mod/build/libs/*.jar
+          if-no-files-found: error
           retention-days: 30

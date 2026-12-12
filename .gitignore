@@ -2,6 +2,9 @@ node_modules/
 build/
 dist/
 coverage/
+.gradle/
+fabric-mod/.gradle/
+fabric-mod/build/
 .DS_Store
 *.log
 .env*

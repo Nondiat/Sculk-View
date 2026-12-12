@@ -4,11 +4,10 @@
 
 ## Как собрать готовый `.jar` через GitHub Actions
 
-1. Создайте новый репозиторий на GitHub и загрузите в него **содержимое папки `fabric-mod/`** (чтобы `.github`, `src`, `build.gradle`, `gradle.properties`, `settings.gradle` лежали в корне репозитория).
-2. Сделайте `git push` в ветку `main` или `master`.
-3. Перейдите во вкладку **Actions** вашего репозитория на GitHub — запустится workflow **Build Sculk Compass (Fabric 26.3)** (Java 25 + Gradle 9.6.0 + Fabric Loom).
-4. После зелёной галочки откройте запуск и скачайте готовый `.jar` из раздела **Artifacts → `sculk-compass-fabric-26.3`**.
-5. Положите скачанный `.jar` (и **Fabric API для 26.3**) в папку `.minecraft/mods`.
+1. При пуше этого репозитория на GitHub автоматически срабатывает workflow **`/.github/workflows/build.yml`** (в корне репозитория), который собирает проект из папки `fabric-mod/`.
+2. Перейдите во вкладку **Actions** вашего репозитория на GitHub — запустится workflow **Build Sculk Compass (Fabric 26.3)** (Java 25 + Gradle 9.6.0 + Fabric Loom `1.17-SNAPSHOT`).
+3. После зелёной галочки откройте запуск и скачайте готовый `.jar` из раздела **Artifacts → `sculk-compass-fabric-26.3`**.
+4. Положите скачанный `.jar` (и **Fabric API для 26.3**) в папку `.minecraft/mods`.
 
 ## Что уже реализовано в прототипе
 
