@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "sculkcompass",
+  "version": "${version}",
+  "name": "Sculk Compass HUD",
+  "description": "3D Sculk-styled acoustic ring compass above the hotbar with directional sound tracking, FOV fade, and Sculk sensor audio cues.",
+  "authors": [
+    "CustomMod"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.sculkcompass.SculkCompassMod"
+    ]
+  },
+  "mixins": [
+    "sculkcompass.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

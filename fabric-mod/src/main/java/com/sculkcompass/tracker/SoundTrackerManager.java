@@ -1,0 +1,262 @@
+package com.sculkcompass.tracker;
+
+import com.sculkcompass.config.SculkCompassConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class SoundTrackerManager {
+    private static final double PLAYER_SOUND_MATCH_RADIUS_SQ = 3.5 * 3.5;
+    private static final long MAX_SOLID_BUFFER_MS = 180_000L;
+    private static final float FOV_EDGE_FEATHER_DEG = 6.0f;
+    private static final float FADE_DURATION_SEC = 0.25f;
+
+    private static final Map<UUID, TrackedPlayer> TRACKED = new ConcurrentHashMap<>();
+    private static long lastFrameNanos = System.nanoTime();
+
+    private SoundTrackerManager() {
+    }
+
+    public static Collection<TrackedPlayer> getTrackedPlayers() {
+        return TRACKED.values();
+    }
+
+    public static void clear() {
+        TRACKED.clear();
+    }
+
+    public static void onSoundAt(double x, double y, double z) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null || client.player == null) {
+            return;
+        }
+        SculkCompassConfig cfg = SculkCompassConfig.get();
+        if (!cfg.enabled) {
+            return;
+        }
+
+        AbstractClientPlayer self = client.player;
+        AbstractClientPlayer nearestPlayer = null;
+        double bestSoundDistSq = PLAYER_SOUND_MATCH_RADIUS_SQ;
+
+        for (AbstractClientPlayer candidate : client.level.players()) {
+            if (candidate.getUUID().equals(self.getUUID()) || candidate.isSpectator()) {
+                continue;
+            }
+            double dx = candidate.getX() - x;
+            double dy = candidate.getY() - y;
+            double dz = candidate.getZ() - z;
+            double dSq = dx * dx + dy * dy + dz * dz;
+            if (dSq <= bestSoundDistSq) {
+                bestSoundDistSq = dSq;
+                nearestPlayer = candidate;
+            }
+        }
+
+        if (nearestPlayer == null) {
+            return;
+        }
+
+        double distFromSelf = Math.hypot(
+                nearestPlayer.getX() - self.getX(),
+                nearestPlayer.getZ() - self.getZ()
+        );
+        if (distFromSelf > cfg.hearingRadius || distFromSelf >= cfg.resetDistance) {
+            return;
+        }
+
+        long nowMs = System.currentTimeMillis();
+        long nextExpiresAt = nowMs + cfg.retentionMinutes * 60_000L;
+        TrackedPlayer existing = TRACKED.get(nearestPlayer.getUUID());
+        boolean isBufferActive = existing != null && nowMs < existing.solidUntilMs;
+
+        if (!isBufferActive) {
+            // First detection or buffer expired: play directional Sculk click once & flash once
+            if (cfg.sculkSoundEnabled) {
+                playDirectionalSculkCue(client, self, nearestPlayer.getX(), nearestPlayer.getZ(), cfg.sculkSoundVolume);
+            }
+
+            TrackedPlayer entry = existing != null
+                    ? existing
+                    : new TrackedPlayer(
+                            nearestPlayer.getUUID(),
+                            nearestPlayer.getGameProfile().name(),
+                            nearestPlayer.getX(),
+                            nearestPlayer.getZ()
+                    );
+            entry.name = nearestPlayer.getGameProfile().name();
+            entry.lastX = nearestPlayer.getX();
+            entry.lastZ = nearestPlayer.getZ();
+            entry.detectedAtMs = existing != null ? existing.detectedAtMs : nowMs;
+            entry.flashUntilMs = nowMs + cfg.flashDurationMs;
+            entry.solidUntilMs = Math.min(nextExpiresAt, nowMs + cfg.initialSolidBufferSeconds * 1000L);
+            entry.expiresAtMs = nextExpiresAt;
+            TRACKED.put(nearestPlayer.getUUID(), entry);
+        } else {
+            // Buffer active: extend buffer quietly without re-flashing or replaying Sculk audio
+            existing.name = nearestPlayer.getGameProfile().name();
+            existing.lastX = nearestPlayer.getX();
+            existing.lastZ = nearestPlayer.getZ();
+            long extended = existing.solidUntilMs + cfg.repeatSolidBonusSeconds * 1000L;
+            existing.solidUntilMs = Math.min(nextExpiresAt, Math.min(nowMs + MAX_SOLID_BUFFER_MS, extended));
+            existing.expiresAtMs = nextExpiresAt;
+        }
+    }
+
+    private static void playDirectionalSculkCue(
+            Minecraft client,
+            AbstractClientPlayer self,
+            double targetX,
+            double targetZ,
+            float volume
+    ) {
+        double dx = targetX - self.getX();
+        double dz = targetZ - self.getZ();
+        double len = Math.hypot(dx, dz);
+        double offsetX = len > 0.001 ? (dx / len) * 2.0 : 0.0;
+        double offsetZ = len > 0.001 ? (dz / len) * 2.0 : 0.0;
+
+        SimpleSoundInstance cue = new SimpleSoundInstance(
+                SoundEvents.SCULK_CLICKING.value(),
+                SoundSource.PLAYERS,
+                volume,
+                1.05f,
+                RandomSource.create(),
+                false,
+                0,
+                SoundInstance.Attenuation.NONE,
+                self.getX() + offsetX,
+                self.getEyeY(),
+                self.getZ() + offsetZ,
+                false
+        );
+        client.getSoundManager().play(cue);
+    }
+
+    public static void tick(Minecraft client) {
+        if (client.level == null || client.player == null) {
+            TRACKED.clear();
+            return;
+        }
+
+        SculkCompassConfig cfg = SculkCompassConfig.get();
+        long nowMs = System.currentTimeMillis();
+        AbstractClientPlayer self = client.player;
+
+        Iterator<Map.Entry<UUID, TrackedPlayer>> it = TRACKED.entrySet().iterator();
+        while (it.hasNext()) {
+            TrackedPlayer entry = it.next().getValue();
+            if (nowMs >= entry.expiresAtMs) {
+                it.remove();
+                continue;
+            }
+
+            // Refresh live coordinates if player is loaded in client level
+            for (AbstractClientPlayer p : client.level.players()) {
+                if (p.getUUID().equals(entry.uuid)) {
+                    entry.lastX = p.getX();
+                    entry.lastZ = p.getZ();
+                    entry.name = p.getGameProfile().name();
+                    break;
+                }
+            }
+
+            double dist = Math.hypot(entry.lastX - self.getX(), entry.lastZ - self.getZ());
+            if (dist >= cfg.resetDistance) {
+                it.remove();
+            }
+        }
+    }
+
+    public static void updateFrameAlphas(Minecraft client, float cameraYaw) {
+        long nowNanos = System.nanoTime();
+        float dtSec = Math.min(0.1f, Math.max(0.0f, (nowNanos - lastFrameNanos) / 1_000_000_000.0f));
+        lastFrameNanos = nowNanos;
+
+        SculkCompassConfig cfg = SculkCompassConfig.get();
+        float effectiveFov = cfg.autoFov
+                ? client.options.fov().get().floatValue()
+                : cfg.manualFov;
+        float halfFov = effectiveFov * 0.5f;
+        float fadeInner = halfFov - FOV_EDGE_FEATHER_DEG * 0.5f;
+        float fadeOuter = halfFov + FOV_EDGE_FEATHER_DEG * 0.5f;
+
+        if (client.player == null) {
+            return;
+        }
+        double selfX = client.player.getX();
+        double selfZ = client.player.getZ();
+
+        for (TrackedPlayer entry : TRACKED.values()) {
+            float targetFovAlpha = 1.0f;
+            if (cfg.fovOcclusionEnabled) {
+                float bearing = computeBearing(entry.lastX - selfX, entry.lastZ - selfZ);
+                float absDelta = Math.abs(shortestSignedAngle(bearing, cameraYaw));
+                if (absDelta <= fadeInner) {
+                    targetFovAlpha = 0.0f;
+                } else if (absDelta >= fadeOuter) {
+                    targetFovAlpha = 1.0f;
+                } else {
+                    targetFovAlpha = (absDelta - fadeInner) / FOV_EDGE_FEATHER_DEG;
+                }
+            }
+
+            // Smooth ~0.25s interpolation toward targetFovAlpha
+            float maxStep = dtSec / FADE_DURATION_SEC;
+            if (entry.fovAlpha < targetFovAlpha) {
+                entry.fovAlpha = Math.min(targetFovAlpha, entry.fovAlpha + maxStep);
+            } else if (entry.fovAlpha > targetFovAlpha) {
+                entry.fovAlpha = Math.max(targetFovAlpha, entry.fovAlpha - maxStep);
+            }
+        }
+    }
+
+    public static float computeDecayAlpha(TrackedPlayer entry, long nowMs) {
+        if (nowMs < entry.solidUntilMs) {
+            return 1.0f;
+        }
+        long span = Math.max(1L, entry.expiresAtMs - entry.solidUntilMs);
+        long elapsed = nowMs - entry.solidUntilMs;
+        return Math.max(0.0f, Math.min(1.0f, 1.0f - (float) elapsed / (float) span));
+    }
+
+    /**
+     * Minecraft yaw convention converted to compass bearing:
+     * 0° = North (-Z), 90° = East (+X), 180° = South (+Z), 270° = West (-X).
+     */
+    public static float computeBearing(double dx, double dz) {
+        double deg = Math.toDegrees(Math.atan2(dx, -dz));
+        return normalize360((float) deg);
+    }
+
+    /**
+     * Converts Minecraft's camera yaw (0° = South/+Z, 90° = West/-X, 180° = North/-Z)
+     * into compass bearing (0° = North/-Z, 90° = East/+X).
+     */
+    public static float minecraftYawToCompassBearing(float mcYaw) {
+        return normalize360(mcYaw + 180.0f);
+    }
+
+    public static float normalize360(float deg) {
+        float mod = deg % 360.0f;
+        return mod < 0.0f ? mod + 360.0f : mod;
+    }
+
+    public static float shortestSignedAngle(float targetDeg, float cameraDeg) {
+        float diff = normalize360(targetDeg - cameraDeg);
+        if (diff > 180.0f) {
+            diff -= 360.0f;
+        }
+        return diff;
+    }
+}
