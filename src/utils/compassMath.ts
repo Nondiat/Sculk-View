@@ -20,6 +20,36 @@ export function getEffectiveFov(settings: CompassSettings): number {
   return settings.fovMode === 'auto' ? settings.gameClientFov : settings.manualFov;
 }
 
+/**
+ * Computes effective compass 3D tilt:
+ * - Manual mode: fixed settings.tiltDeg (50-65 deg).
+ * - Dynamic mode:
+ *   - Looking up at -10 deg or higher (pitch <= -10): capped at maximum 65 deg.
+ *   - Horizon (pitch = 0): settings.tiltDeg (default 56 deg).
+ *   - Looking down (pitch -> +75..+80 deg): flattens smoothly down to 30 deg.
+ */
+export function computeEffectiveTiltDeg(settings: CompassSettings, cameraPitchDeg: number): number {
+  const minBase = 50;
+  const maxTilt = 65;
+  const minDownTilt = 30;
+  const base = Math.max(minBase, Math.min(maxTilt, settings.tiltDeg));
+  if (settings.tiltMode === 'manual') {
+    return base;
+  }
+
+  if (cameraPitchDeg <= -10) {
+    return maxTilt;
+  }
+  if (cameraPitchDeg < 0) {
+    // Smooth transition between 0 deg (base) and -10 deg (maxTilt = 65 deg)
+    const t = -cameraPitchDeg / 10;
+    return base + t * (maxTilt - base);
+  }
+  // Looking down: 0 deg (base) -> +75 deg (30 deg)
+  const t = Math.min(1, cameraPitchDeg / 75);
+  return base - t * (base - minDownTilt);
+}
+
 export function normalizeAngle360(deg: number): number {
   const mod = deg % 360;
   return mod < 0 ? mod + 360 : mod;
@@ -39,11 +69,18 @@ export function shortestSignedAngle(targetDeg: number, cameraDeg: number): numbe
 
 /**
  * Computes Minecraft-aligned bearing (0° = North/-Z, 90° = East/+X, 180° = South/+Z, 270° = West/-X)
- * and planar distance in blocks.
+ * and planar distance in blocks from observer (selfX, selfZ) to target (tx, tz).
  */
-export function computeBearingAndDistance(x: number, z: number): { bearing: number; distance: number } {
-  const distance = Math.hypot(x, z);
-  const rad = Math.atan2(x, -z);
+export function computeBearingAndDistance(
+  tx: number,
+  tz: number,
+  selfX = 0,
+  selfZ = 0,
+): { bearing: number; distance: number } {
+  const dx = tx - selfX;
+  const dz = tz - selfZ;
+  const distance = Math.hypot(dx, dz);
+  const rad = Math.atan2(dx, -dz);
   const bearing = normalizeAngle360((rad * 180) / Math.PI);
   return { bearing, distance };
 }
@@ -77,6 +114,8 @@ export function computeMarkers(
   cameraYaw: number,
   simTime: number,
   settings: CompassSettings,
+  selfX = 0,
+  selfZ = 0,
 ): ComputedMarker[] {
   const result: ComputedMarker[] = [];
   const effectiveFov = getEffectiveFov(settings);
@@ -88,7 +127,7 @@ export function computeMarkers(
     const record = detections[bot.id];
     if (!record) continue;
 
-    const { bearing, distance } = computeBearingAndDistance(bot.x, bot.z);
+    const { bearing, distance } = computeBearingAndDistance(bot.x, bot.z, selfX, selfZ);
     const remainingMs = record.expiresAt - simTime;
     if (remainingMs <= 0 || distance >= settings.resetDistance) {
       continue;

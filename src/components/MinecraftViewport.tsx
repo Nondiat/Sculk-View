@@ -1,23 +1,33 @@
-import React, { useRef, useState } from 'react';
-import type { BotPlayer, CompassSettings, ComputedMarker } from '../types/compass';
+import React, { useEffect, useRef, useState } from 'react';
+import type {
+  AcousticRipple,
+  BotPlayer,
+  CompassSettings,
+  ComputedMarker,
+  PlayerPosition,
+} from '../types/compass';
 import {
-  computeBearingAndDistance,
-  getCardinalPoints,
+  computeEffectiveTiltDeg,
   getEffectiveFov,
   normalizeAngle360,
-  shortestSignedAngle,
 } from '../utils/compassMath';
-import { PlayerHeadIcon } from './PlayerHeadIcon';
+import { MinecraftScene3D } from './MinecraftScene3D';
 import { SculkCompass3D } from './SculkCompass3D';
 
 interface MinecraftViewportProps {
+  selfPos: PlayerPosition;
   cameraYaw: number;
+  cameraPitch: number;
   onChangeYaw: (nextYaw: number) => void;
+  onChangePitch: (nextPitch: number) => void;
   bots: BotPlayer[];
   markers: ComputedMarker[];
+  ripples: AcousticRipple[];
   settings: CompassSettings;
   activeSlot: number;
   onSelectSlot: (slot: number) => void;
+  botsMoving: boolean;
+  disablePointerLock?: boolean;
 }
 
 const HOTBAR_ITEMS = [
@@ -33,216 +43,193 @@ const HOTBAR_ITEMS = [
 ];
 
 export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
+  selfPos,
   cameraYaw,
+  cameraPitch,
   onChangeYaw,
+  onChangePitch,
   bots,
   markers,
+  ripples,
   settings,
   activeSlot,
   onSelectSlot,
+  botsMoving,
+  disablePointerLock = false,
 }) => {
-  const dragStateRef = useRef<{ active: boolean; startX: number; startYaw: number }>({
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    moved: boolean;
+    startX: number;
+    startY: number;
+    startYaw: number;
+    startPitch: number;
+  }>({
     active: false,
+    moved: false,
     startX: 0,
+    startY: 0,
     startYaw: cameraYaw,
+    startPitch: cameraPitch,
   });
+
+  const yawRef = useRef(cameraYaw);
+  yawRef.current = cameraYaw;
+  const pitchRef = useRef(cameraPitch);
+  pitchRef.current = cameraPitch;
+
   const [isDragging, setIsDragging] = useState(false);
+  const [isPointerLocked, setIsPointerLocked] = useState(false);
   const [thirdPerson, setThirdPerson] = useState(false);
 
   const effectiveFov = getEffectiveFov(settings);
-  const cardinals = getCardinalPoints(settings.locale).filter((c) => c.isPrimary);
-  const markerMap = new Map(markers.map((m) => [m.bot.id, m]));
+  const effectiveTilt = computeEffectiveTiltDeg(settings, cameraPitch);
+
+  useEffect(() => {
+    const handlePointerLockChange = () => {
+      const locked = document.pointerLockElement === viewportRef.current;
+      setIsPointerLocked(locked);
+    };
+
+    const handleLockedMouseMove = (e: MouseEvent) => {
+      if (document.pointerLockElement !== viewportRef.current) return;
+      const nextYaw = normalizeAngle360(yawRef.current + e.movementX * 0.22);
+      const nextPitch = Math.max(-85, Math.min(85, pitchRef.current + e.movementY * 0.22));
+      yawRef.current = nextYaw;
+      pitchRef.current = nextPitch;
+      onChangeYaw(nextYaw);
+      onChangePitch(nextPitch);
+    };
+
+    document.addEventListener('pointerlockchange', handlePointerLockChange);
+    document.addEventListener('mousemove', handleLockedMouseMove);
+    return () => {
+      document.removeEventListener('pointerlockchange', handlePointerLockChange);
+      document.removeEventListener('mousemove', handleLockedMouseMove);
+    };
+  }, [onChangeYaw, onChangePitch]);
+
+  useEffect(() => {
+    if (disablePointerLock && document.pointerLockElement === viewportRef.current) {
+      try {
+        document.exitPointerLock?.();
+      } catch {
+        // Ignore
+      }
+    }
+  }, [disablePointerLock]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (disablePointerLock) return;
     if ((e.target as HTMLElement).closest('button')) return;
+    if (document.pointerLockElement === viewportRef.current) return;
+
     e.currentTarget.setPointerCapture(e.pointerId);
     dragStateRef.current = {
       active: true,
+      moved: false,
       startX: e.clientX,
+      startY: e.clientY,
       startYaw: cameraYaw,
+      startPitch: cameraPitch,
     };
     setIsDragging(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (document.pointerLockElement === viewportRef.current) return;
     if (!dragStateRef.current.active) return;
+
     const dx = e.clientX - dragStateRef.current.startX;
-    const nextYaw = normalizeAngle360(dragStateRef.current.startYaw + dx * 0.38);
+    const dy = e.clientY - dragStateRef.current.startY;
+    if (Math.hypot(dx, dy) > 3) {
+      dragStateRef.current.moved = true;
+    }
+
+    const nextYaw = normalizeAngle360(dragStateRef.current.startYaw + dx * 0.36);
+    const nextPitch = Math.max(-85, Math.min(85, dragStateRef.current.startPitch + dy * 0.32));
     onChangeYaw(nextYaw);
+    onChangePitch(nextPitch);
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const wasClick = dragStateRef.current.active && !dragStateRef.current.moved;
     dragStateRef.current.active = false;
     setIsDragging(false);
+
+    // If user clicked the 3D scene cleanly (not clicking a HUD button), try native FPS Pointer Lock
+    if (wasClick && !disablePointerLock && !(e.target as HTMLElement).closest('button')) {
+      try {
+        viewportRef.current?.requestPointerLock?.();
+      } catch {
+        // Iframe sandbox fallback: drag-to-look continues working seamlessly
+      }
+    }
   };
 
   return (
     <div
+      ref={viewportRef}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`relative w-full h-full min-h-[540px] rounded-xl border border-[#22D3EE]/15 overflow-hidden select-none ${
-        isDragging ? 'cursor-grabbing' : 'cursor-grab'
+      className={`relative w-full h-full min-h-[560px] rounded-xl border border-[#22D3EE]/15 overflow-hidden select-none bg-[#060D14] ${
+        isPointerLocked ? 'cursor-none' : isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
-      style={{
-        background:
-          'radial-gradient(ellipse at 50% 44%, #0E1F2A 0%, #071018 56%, #04070B 100%)',
-      }}
     >
-      {/* Deep Dark Ambient Glow */}
-      <div
-        className="absolute inset-x-0 top-0 h-[56%] pointer-events-none opacity-35"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 22% 28%, rgba(34,211,238,0.16) 0, transparent 34%), radial-gradient(circle at 78% 22%, rgba(20,184,166,0.14) 0, transparent 38%)',
-        }}
+      {/* Real-time Three.js 3D Minecraft Deep Dark World */}
+      <MinecraftScene3D
+        selfPos={selfPos}
+        cameraYaw={cameraYaw}
+        cameraPitch={cameraPitch}
+        thirdPerson={thirdPerson}
+        bots={bots}
+        markers={markers}
+        ripples={ripples}
+        settings={settings}
+        botsMoving={botsMoving}
       />
 
-      {/* Perspective Deep Dark Floor Grid */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-[46%] pointer-events-none opacity-45"
-        style={{ perspective: '420px' }}
-      >
-        <div
-          className="w-full h-full"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(34,211,238,0.11) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.11) 1px, transparent 1px)',
-            backgroundSize: '46px 46px',
-            backgroundPosition: `${-cameraYaw * 2.5}px 0px`,
-            transform: 'rotateX(62deg)',
-            transformOrigin: 'top center',
-            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.85), transparent 95%)',
-          }}
-        />
-      </div>
-
-      {/* Horizon line */}
-      <div className="absolute inset-x-0 top-[54%] h-[1px] bg-gradient-to-r from-transparent via-[#22D3EE]/30 to-transparent pointer-events-none" />
-
-      {/* World Cardinal Pillars */}
-      {cardinals.map((point) => {
-        const delta = shortestSignedAngle(point.deg, cameraYaw);
-        const halfFov = effectiveFov / 2;
-        if (Math.abs(delta) > halfFov + 10) return null;
-        const xPct = 50 + (delta / halfFov) * 50;
-
-        return (
-          <div
-            key={point.deg}
-            className="absolute top-[54%] -translate-x-1/2 -translate-y-full pb-2 pointer-events-none flex flex-col items-center"
-            style={{ left: `${xPct}%` }}
-          >
-            <span
-              className={`font-mono text-xs font-semibold ${
-                point.isNorth ? 'text-[#22D3EE]' : 'text-[#6D8B98]'
-              }`}
-            >
-              {point.label}
-            </span>
-            <div
-              className={`w-[1px] h-10 mt-1 ${
-                point.isNorth
-                  ? 'bg-gradient-to-b from-[#22D3EE]/70 to-transparent'
-                  : 'bg-gradient-to-b from-[#6D8B98]/35 to-transparent'
-              }`}
-            />
-          </div>
-        );
-      })}
-
-      {/* ALL World Players (rendered regardless of whether they emitted a sound!) */}
-      {bots.map((bot) => {
-        const { bearing, distance } = computeBearingAndDistance(bot.x, bot.z);
-        const deltaYaw = shortestSignedAngle(bearing, cameraYaw);
-        const halfFov = effectiveFov / 2;
-        const trackedMarker = markerMap.get(bot.id);
-
-        // In 1st person, players in front frustum are visible; in F5 3rd-person, camera pulls back so even behind-player bots appear along peripheral ground
-        const isWithinCamera = thirdPerson ? true : Math.abs(deltaYaw) <= halfFov + 10;
-        if (!isWithinCamera) return null;
-
-        const isBehind = Math.abs(deltaYaw) > halfFov;
-        const xPct = thirdPerson && isBehind
-          ? 50 + (deltaYaw > 0 ? 1 : -1) * (44 - (180 - Math.abs(deltaYaw)) * 0.12)
-          : 50 + (deltaYaw / halfFov) * 50;
-
-        const distScale = Math.max(0.4, Math.min(1.15, 18 / Math.max(6, distance)));
-        const verticalDrop = isBehind && thirdPerson ? 66 : 54 - distScale * 2;
-        const isInFovOcclusion = settings.fovOcclusionEnabled && Math.abs(deltaYaw) <= halfFov;
-
-        return (
-          <div
-            key={bot.id}
-            className="absolute -translate-x-1/2 -translate-y-full pointer-events-none flex flex-col items-center transition-opacity duration-200"
-            style={{
-              left: `${xPct}%`,
-              top: `${verticalDrop}%`,
-              transform: `translate(-50%, -100%) scale(${distScale})`,
-              opacity: isBehind && thirdPerson ? 0.72 : 1,
-            }}
-          >
-            <div className="mb-1.5 px-2 py-0.5 rounded bg-[#05090E]/80 border border-[#22D3EE]/20 text-center whitespace-nowrap">
-              <div className="font-mono text-[11px] font-semibold" style={{ color: bot.color }}>
-                {bot.name} · {Math.round(distance)}м
-              </div>
-              {trackedMarker ? (
-                <div className="text-[9px] text-[#8DAAB6]">
-                  {isInFovOcclusion ? 'В FOV — скрыт с компаса' : 'Отслеживается компасом'}
-                </div>
-              ) : (
-                <div className="text-[9px] text-[#647D88]">Игрок в мире (без звука)</div>
-              )}
-            </div>
-
-            {/* Blocky Minecraft Player Avatar with Pixel Head */}
-            <div className="flex flex-col items-center">
-              <PlayerHeadIcon color={bot.color} hairColor={bot.hairColor} size={26} />
-              <div
-                className="w-7 h-9 mt-0.5 rounded-[2px] border border-black/75 opacity-90"
-                style={{ backgroundColor: bot.hairColor }}
-              />
-              <div className="flex gap-0.5 mt-0.5">
-                <div className="w-3 h-8 rounded-[2px] bg-[#16232F] border border-black/70" />
-                <div className="w-3 h-8 rounded-[2px] bg-[#16232F] border border-black/70" />
-              </div>
-            </div>
-          </div>
-        );
-      })}
-
-      {/* Self Avatar in F5 3rd-person mode */}
-      {thirdPerson && (
-        <div className="absolute left-1/2 top-[60%] -translate-x-1/2 -translate-y-full pointer-events-none flex flex-col items-center opacity-85">
-          <div className="mb-1 px-1.5 py-0.5 rounded bg-[#05090E]/75 font-mono text-[9px] text-[#22D3EE]">
-            Вы (F5)
-          </div>
-          <PlayerHeadIcon color="#22D3EE" hairColor="#0E7490" size={24} />
-          <div className="w-6 h-8 mt-0.5 rounded-[2px] bg-[#0F2936] border border-black/70" />
-          <div className="flex gap-0.5 mt-0.5">
-            <div className="w-2.5 h-7 rounded-[2px] bg-[#0A1822] border border-black/70" />
-            <div className="w-2.5 h-7 rounded-[2px] bg-[#0A1822] border border-black/70" />
-          </div>
-        </div>
-      )}
-
-      {/* Top unobtrusive camera hints & F5 toggle */}
-      <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2 pointer-events-none text-xs">
+      {/* Top unobtrusive camera hints & F5 / Pitch / Dynamic Tilt telemetry */}
+      <div className="absolute top-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-xs">
         <div className="flex items-center gap-2 pointer-events-auto">
           <button
             type="button"
             onClick={() => setThirdPerson((v) => !v)}
-            className="font-mono text-[11px] text-[#67E8F9] bg-[#05090E]/75 hover:bg-[#0B1924] px-2.5 py-1 rounded border border-[#22D3EE]/25 transition-colors"
+            className="font-mono text-[11px] text-[#67E8F9] bg-[#05090E]/85 hover:bg-[#0B1924] px-2.5 py-1 rounded border border-[#22D3EE]/25 transition-colors"
           >
             {thirdPerson ? 'Камера: F5 (3-е лицо)' : 'Камера: 1-е лицо'}
           </button>
-          <span className="hidden sm:inline font-mono text-[11px] text-[#88A9B7] bg-[#05090E]/65 px-2.5 py-1 rounded border border-[#22D3EE]/15">
-            Тяните мышью для обзора 360°
+          <span className="hidden sm:inline font-mono text-[11px] text-[#88A9B7] bg-[#05090E]/80 px-2.5 py-1 rounded border border-[#22D3EE]/15">
+            {isPointerLocked
+              ? 'FPS-обзор (ESC выход) · WASD + Shift + Space · K настройки'
+              : 'Клик по сцене (или тяните) · WASD + Space · K настройки'}
           </span>
         </div>
-        <div className="font-mono text-[11px] text-[#88A9B7] bg-[#05090E]/65 px-2.5 py-1 rounded border border-[#22D3EE]/15">
-          FOV {effectiveFov}° ({settings.fovMode === 'auto' ? 'Авто' : 'Ручн.'}) · Сброс {settings.resetDistance}+ м
+        <div className="flex items-center gap-2 font-mono text-[11px] text-[#88A9B7] bg-[#05090E]/80 px-2.5 py-1 rounded border border-[#22D3EE]/15">
+          <span>
+            XYZ{' '}
+            <strong className="text-[#D6CFBE]">
+              {Math.round(selfPos.x)}/{Math.round(selfPos.y)}/{Math.round(selfPos.z)}
+            </strong>
+          </span>
+          <span className="text-[#2B4654]">·</span>
+          <span>
+            Pitch{' '}
+            <strong className="text-[#67E8F9]">
+              {cameraPitch > 0 ? `+${Math.round(cameraPitch)}` : Math.round(cameraPitch)}°
+            </strong>
+          </span>
+          <span className="text-[#2B4654]">·</span>
+          <span>
+            Наклон{' '}
+            <strong className="text-[#22D3EE]">{effectiveTilt.toFixed(1)}°</strong>{' '}
+            ({settings.tiltMode === 'dynamic' ? 'Динам.' : 'Ручн.'})
+          </span>
+          <span className="text-[#2B4654] hidden md:inline">·</span>
+          <span className="hidden md:inline">FOV {effectiveFov}°</span>
         </div>
       </div>
 
@@ -256,11 +243,12 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
         </div>
       )}
 
-      {/* Bottom HUD Stack: Simplified 3D Sculk Compass + Vitals + XP + 9-Slot Hotbar */}
+      {/* Bottom HUD Stack: SDF Vector Dynamic 3D Sculk Compass + Vitals + XP + 9-Slot Hotbar */}
       <div className="absolute inset-x-0 bottom-4 flex flex-col items-center pointer-events-none px-3">
         <div style={{ marginBottom: `${settings.offsetY}px` }}>
           <SculkCompass3D
             cameraYaw={cameraYaw}
+            cameraPitch={cameraPitch}
             markers={markers}
             settings={settings}
           />

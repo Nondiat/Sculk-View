@@ -11,6 +11,7 @@ import {
   Play,
   Pause,
   Footprints,
+  X,
 } from 'lucide-react';
 import type {
   AcousticRipple,
@@ -19,10 +20,13 @@ import type {
   CompassSettings,
   ComputedMarker,
   FovMode,
+  PlayerPosition,
   SoundKind,
+  TiltMode,
 } from '../types/compass';
 import {
   computeBearingAndDistance,
+  computeEffectiveTiltDeg,
   formatCountdown,
   getEffectiveFov,
   normalizeAngle360,
@@ -31,8 +35,12 @@ import { PlayerHeadIcon } from './PlayerHeadIcon';
 import { TacticalArena } from './TacticalArena';
 
 interface InspectorPanelProps {
+  selfPos: PlayerPosition;
+  onResetPosition: () => void;
   cameraYaw: number;
+  cameraPitch: number;
   onChangeYaw: (yaw: number) => void;
+  onChangePitch: (pitch: number) => void;
   bots: BotPlayer[];
   markers: ComputedMarker[];
   ripples: AcousticRipple[];
@@ -50,6 +58,7 @@ interface InspectorPanelProps {
   onToggleBotsMoving: () => void;
   autoFootsteps: boolean;
   onToggleAutoFootsteps: () => void;
+  onClose?: () => void;
 }
 
 type InspectorTab = 'arena' | 'settings' | 'fabric';
@@ -64,8 +73,12 @@ const CLIENT_FOV_PRESETS = [
 ];
 
 export const InspectorPanel: React.FC<InspectorPanelProps> = ({
+  selfPos,
+  onResetPosition,
   cameraYaw,
+  cameraPitch,
   onChangeYaw,
+  onChangePitch,
   bots,
   markers,
   ripples,
@@ -83,15 +96,18 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onToggleBotsMoving,
   autoFootsteps,
   onToggleAutoFootsteps,
+  onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<InspectorTab>('arena');
   const markerMap = new Map(markers.map((m) => [m.bot.id, m]));
   const effectiveFov = getEffectiveFov(settings);
+  const effectiveTilt = computeEffectiveTiltDeg(settings, cameraPitch);
 
   return (
-    <aside className="w-full lg:w-[390px] xl:w-[420px] shrink-0 flex flex-col bg-[#081018] border border-[#22D3EE]/15 rounded-xl overflow-hidden">
-      {/* Inspector Tab Switcher */}
-      <div className="grid grid-cols-3 border-b border-[#22D3EE]/15 bg-[#060C12] p-1 gap-1">
+    <aside className="w-full h-full flex flex-col bg-[#081018] border border-[#22D3EE]/25 rounded-xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
+      {/* Inspector Tab Switcher + optional close */}
+      <div className="flex items-center border-b border-[#22D3EE]/15 bg-[#060C12] p-1 gap-1">
+        <div className="flex-1 grid grid-cols-3 gap-1">
         <button
           type="button"
           onClick={() => setActiveTab('arena')}
@@ -130,6 +146,17 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           <BookOpen className="w-3.5 h-3.5" />
           <span>Fabric 26.3</span>
         </button>
+        </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            title="Закрыть панель арены"
+            className="p-2 rounded-lg text-[#82A0AC] hover:text-[#E6F1F5] hover:bg-[#102533] transition-colors shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* Tab Content */}
@@ -137,6 +164,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {activeTab === 'arena' && (
           <>
             <TacticalArena
+              selfPos={selfPos}
               cameraYaw={cameraYaw}
               bots={bots}
               markers={markers}
@@ -184,22 +212,74 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             )}
 
-            {/* Quick Camera Yaw Control */}
-            <div className="pt-3 border-t border-[#152836]">
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="text-[#9AB5C1] font-medium">Поворот камеры (Yaw)</span>
-                <span className="font-mono text-[#22D3EE] font-semibold">
-                  {Math.round(normalizeAngle360(cameraYaw))}°
-                </span>
+            {/* Quick Camera Yaw & Pitch Controls */}
+            <div className="pt-3 border-t border-[#152836] space-y-3">
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="text-[#9AB5C1] font-medium">Поворот камеры (Yaw)</span>
+                  <span className="font-mono text-[#22D3EE] font-semibold">
+                    {Math.round(normalizeAngle360(cameraYaw))}°
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={359}
+                  value={Math.round(normalizeAngle360(cameraYaw))}
+                  onChange={(e) => onChangeYaw(Number(e.target.value))}
+                  className="w-full sculk-slider"
+                />
               </div>
-              <input
-                type="range"
-                min={0}
-                max={359}
-                value={Math.round(normalizeAngle360(cameraYaw))}
-                onChange={(e) => onChangeYaw(Number(e.target.value))}
-                className="w-full sculk-slider"
-              />
+
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="text-[#9AB5C1] font-medium">Взгляд вверх/вниз (Pitch)</span>
+                  <span className="font-mono text-[#67E8F9] font-semibold">
+                    {cameraPitch > 0 ? `+${Math.round(cameraPitch)}` : Math.round(cameraPitch)}°
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={-80}
+                  max={80}
+                  value={Math.round(cameraPitch)}
+                  onChange={(e) => onChangePitch(Number(e.target.value))}
+                  className="w-full sculk-slider"
+                />
+                <div className="grid grid-cols-3 gap-1 mt-1.5">
+                  {[
+                    { label: 'Вверх (-10°)', val: -10 },
+                    { label: 'Горизонт (0°)', val: 0 },
+                    { label: 'Вниз (+75°)', val: 75 },
+                  ].map((p) => (
+                    <button
+                      key={p.val}
+                      type="button"
+                      onClick={() => onChangePitch(p.val)}
+                      className={`py-1 px-1 rounded border font-mono text-[10px] transition-colors ${
+                        Math.abs(cameraPitch - p.val) <= 4
+                          ? 'bg-[#102836] border-[#22D3EE]/50 text-[#67E8F9]'
+                          : 'bg-[#060C12] border-[#172B38] text-[#7D9AA6] hover:text-[#D8E2E8]'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between pt-2 text-[11px] text-[#7D9AA6]">
+                  <span className="font-mono">
+                    Позиция: X {selfPos.x.toFixed(1)} · Y {selfPos.y.toFixed(1)} · Z {selfPos.z.toFixed(1)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onResetPosition}
+                    className="px-2 py-0.5 rounded bg-[#0E1E29] hover:bg-[#142A39] border border-[#22D3EE]/20 text-[#9BD5E0] transition-colors"
+                  >
+                    В центр (0, 0)
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Active Targets & Timers */}
@@ -247,7 +327,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               <div className="divide-y divide-[#132431] border-y border-[#132431]">
                 {bots.map((bot) => {
                   const marker = markerMap.get(bot.id);
-                  const { bearing, distance } = computeBearingAndDistance(bot.x, bot.z);
+                  const { bearing, distance } = computeBearingAndDistance(
+                    bot.x,
+                    bot.z,
+                    selfPos.x,
+                    selfPos.z,
+                  );
                   const isBeyondReset = distance >= settings.resetDistance;
                   const isBeyondHearing = distance > settings.hearingRadius;
 
@@ -560,16 +645,52 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </div>
 
-            {/* 3D Perspective & Visual Settings (50-65° Tilt) */}
+            {/* 3D Perspective & Visual Settings (Dynamic vs Manual 50-65° Tilt) */}
             <div className="pt-4 border-t border-[#152836] space-y-3.5">
               <h4 className="text-xs font-semibold text-[#D6CFBE]">
                 Перспектива и HUD-компоновка
               </h4>
 
               <div>
+                <label className="block text-xs text-[#8CA8B5] mb-1.5">
+                  Режим наклона кольца
+                </label>
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#050A0F] border border-[#172B38]">
+                  {(
+                    [
+                      { id: 'dynamic', label: 'Динамический' },
+                      { id: 'manual', label: 'Ручной' },
+                    ] as { id: TiltMode; label: string }[]
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onUpdateSettings({ tiltMode: item.id })}
+                      className={`py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${
+                        settings.tiltMode === item.id
+                          ? 'bg-[#122D3C] text-[#22D3EE]'
+                          : 'text-[#7D9AA6] hover:text-[#D8E2E8]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
                 <div className="flex justify-between text-xs mb-1">
-                  <span className="text-[#8CA8B5]">3D-наклон (50°–65°)</span>
-                  <span className="font-mono text-[#22D3EE]">{settings.tiltDeg}°</span>
+                  <span className="text-[#8CA8B5]">
+                    {settings.tiltMode === 'dynamic'
+                      ? 'Базовый наклон на горизонте (50°–65°)'
+                      : '3D-наклон (50°–65°)'}
+                  </span>
+                  <span className="font-mono text-[#22D3EE]">
+                    {settings.tiltDeg}°
+                    {settings.tiltMode === 'dynamic'
+                      ? ` → ${effectiveTilt.toFixed(1)}°`
+                      : ''}
+                  </span>
                 </div>
                 <input
                   type="range"
@@ -580,6 +701,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   onChange={(e) => onUpdateSettings({ tiltDeg: Number(e.target.value) })}
                   className="w-full sculk-slider"
                 />
+                {settings.tiltMode === 'dynamic' && (
+                  <p className="mt-1 text-[10px] text-[#7D9AA6] font-mono">
+                    Кривая: вверх ≤ -10° → 65° (макс.) · горизонт 0° → {settings.tiltDeg}° · вниз +75° → 30°
+                  </p>
+                )}
               </div>
 
               <div>
@@ -628,6 +754,26 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   step={0.05}
                   value={settings.bgOpacity}
                   onChange={(e) => onUpdateSettings({ bgOpacity: Number(e.target.value) })}
+                  className="w-full sculk-slider"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#8CA8B5]">Прозрачность стрелки севера</span>
+                  <span className="font-mono text-[#22D3EE]">
+                    {Math.round(settings.northArrowOpacity * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={settings.northArrowOpacity}
+                  onChange={(e) =>
+                    onUpdateSettings({ northArrowOpacity: Number(e.target.value) })
+                  }
                   className="w-full sculk-slider"
                 />
               </div>

@@ -4,6 +4,14 @@ export type SoundKind = 'Шаги' | 'Удар' | 'Еда' | 'Копание';
 
 export type FovMode = 'auto' | 'manual';
 
+export type TiltMode = 'dynamic' | 'manual';
+
+export interface PlayerPosition {
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface BotPlayer {
   id: string;
   name: string;
@@ -55,7 +63,9 @@ export interface CompassSettings {
   hearingRadius: number;
   /** Retention duration in minutes (1 - 15, default 10) */
   retentionMinutes: number;
-  /** 3D tilt angle in degrees (50 - 65) */
+  /** Whether tilt reacts dynamically to camera pitch or stays manually fixed */
+  tiltMode: TiltMode;
+  /** Base / manual 3D tilt angle in degrees (50 - 65) */
   tiltDeg: number;
   /** HUD compass scale (0.75 - 1.35) */
   scale: number;
@@ -63,6 +73,8 @@ export interface CompassSettings {
   offsetY: number;
   /** Background opacity (0.25 - 0.95) */
   bgOpacity: number;
+  /** Separate North-ring arrow opacity (0.0 - 1.0) */
+  northArrowOpacity: number;
   /** Hide marker when inside camera FOV */
   fovOcclusionEnabled: boolean;
   /** Play directional Sculk Sensor audio cue on new/post-buffer detection */

@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
-import type { AcousticRipple, BotPlayer, CompassSettings, ComputedMarker } from '../types/compass';
+import type { AcousticRipple, BotPlayer, CompassSettings, ComputedMarker, PlayerPosition } from '../types/compass';
 import { computeBearingAndDistance, getCardinalPoints, getEffectiveFov } from '../utils/compassMath';
 
 interface TacticalArenaProps {
+  selfPos: PlayerPosition;
   cameraYaw: number;
   bots: BotPlayer[];
   markers: ComputedMarker[];
@@ -16,9 +17,10 @@ interface TacticalArenaProps {
 }
 
 const ARENA_SIZE = 280;
-const ARENA_RADIUS_BLOCKS = 72; // Map edge = 72 blocks from observer
+const ARENA_RADIUS_BLOCKS = 72; // Map edge = 72 blocks from world origin
 
 export const TacticalArena: React.FC<TacticalArenaProps> = ({
+  selfPos,
   cameraYaw,
   bots,
   markers,
@@ -42,6 +44,8 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
     cx: center + x * pxPerBlock,
     cy: center + z * pxPerBlock,
   });
+
+  const selfPx = toPx(selfPos.x, selfPos.z);
 
   const clientToBlocks = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
@@ -68,18 +72,18 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
     setDraggingBotId(null);
   };
 
-  // Build FOV wedge SVG path
+  // Build FOV wedge SVG path anchored at observer position
   const fovRad = (effectiveFov * Math.PI) / 180;
   const yawRad = ((cameraYaw - 90) * Math.PI) / 180;
   const coneRadiusPx = ARENA_RADIUS_BLOCKS * pxPerBlock;
   const leftAngle = yawRad - fovRad / 2;
   const rightAngle = yawRad + fovRad / 2;
-  const x1 = center + Math.cos(leftAngle) * coneRadiusPx;
-  const y1 = center + Math.sin(leftAngle) * coneRadiusPx;
-  const x2 = center + Math.cos(rightAngle) * coneRadiusPx;
-  const y2 = center + Math.sin(rightAngle) * coneRadiusPx;
+  const x1 = selfPx.cx + Math.cos(leftAngle) * coneRadiusPx;
+  const y1 = selfPx.cy + Math.sin(leftAngle) * coneRadiusPx;
+  const x2 = selfPx.cx + Math.cos(rightAngle) * coneRadiusPx;
+  const y2 = selfPx.cy + Math.sin(rightAngle) * coneRadiusPx;
   const largeArc = effectiveFov > 180 ? 1 : 0;
-  const fovPath = `M ${center} ${center} L ${x1} ${y1} A ${coneRadiusPx} ${coneRadiusPx} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+  const fovPath = `M ${selfPx.cx} ${selfPx.cy} L ${x1} ${y1} A ${coneRadiusPx} ${coneRadiusPx} 0 ${largeArc} 1 ${x2} ${y2} Z`;
 
   const cardinals = getCardinalPoints(settings.locale).filter((c) => c.isPrimary);
 
@@ -94,38 +98,66 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
           onPointerCancel={handlePointerUp}
           className="w-[260px] h-[260px] sm:w-[276px] sm:h-[276px] touch-none select-none"
         >
-          {/* Background crosshairs */}
+          <defs>
+            <clipPath id="arena-clip">
+              <rect x="8" y="8" width={ARENA_SIZE - 16} height={ARENA_SIZE - 16} rx="6" />
+            </clipPath>
+          </defs>
+
+          {/* Background crosshairs at world origin */}
           <line x1={center} y1={10} x2={center} y2={ARENA_SIZE - 10} stroke="#132634" strokeWidth="1" />
           <line x1={10} y1={center} x2={ARENA_SIZE - 10} y2={center} stroke="#132634" strokeWidth="1" />
 
-          {/* Hearing radius circle */}
-          <circle
-            cx={center}
-            cy={center}
-            r={settings.hearingRadius * pxPerBlock}
-            fill="none"
-            stroke="#14B8A6"
-            strokeOpacity="0.38"
-            strokeDasharray="4 4"
-            strokeWidth="1.2"
-          />
+          <g clipPath="url(#arena-clip)">
+            {/* Hearing radius circle around player */}
+            <circle
+              cx={selfPx.cx}
+              cy={selfPx.cy}
+              r={settings.hearingRadius * pxPerBlock}
+              fill="none"
+              stroke="#14B8A6"
+              strokeOpacity="0.38"
+              strokeDasharray="4 4"
+              strokeWidth="1.2"
+            />
 
-          {/* 50+ blocks reset boundary */}
-          <circle
-            cx={center}
-            cy={center}
-            r={settings.resetDistance * pxPerBlock}
-            fill="none"
-            stroke="#F59E0B"
-            strokeOpacity="0.45"
-            strokeDasharray="3 3"
-            strokeWidth="1.2"
-          />
+            {/* 50+ blocks reset boundary around player */}
+            <circle
+              cx={selfPx.cx}
+              cy={selfPx.cy}
+              r={settings.resetDistance * pxPerBlock}
+              fill="none"
+              stroke="#F59E0B"
+              strokeOpacity="0.45"
+              strokeDasharray="3 3"
+              strokeWidth="1.2"
+            />
 
-          {/* Camera FOV Cone */}
-          {settings.fovOcclusionEnabled && (
-            <path d={fovPath} fill="rgba(34, 211, 238, 0.14)" stroke="rgba(34, 211, 238, 0.4)" strokeWidth="1" />
-          )}
+            {/* Camera FOV Cone */}
+            {settings.fovOcclusionEnabled && (
+              <path d={fovPath} fill="rgba(34, 211, 238, 0.14)" stroke="rgba(34, 211, 238, 0.4)" strokeWidth="1" />
+            )}
+
+            {/* Radius labels */}
+            <text
+              x={selfPx.cx + 4}
+              y={Math.max(18, selfPx.cy - settings.hearingRadius * pxPerBlock + 10)}
+              fontSize="8.5"
+              fontFamily="JetBrains Mono, monospace"
+              fill="#14B8A6"
+            >
+              Слух {settings.hearingRadius}м
+            </text>
+            <text
+              x={selfPx.cx + 4}
+              y={Math.max(14, selfPx.cy - settings.resetDistance * pxPerBlock - 4)}
+              fontSize="8.5"
+              fontFamily="JetBrains Mono, monospace"
+              fill="#F59E0B"
+            >
+              Сброс {settings.resetDistance}м
+            </text>
+          </g>
 
           {/* Cardinal labels around arena */}
           {cardinals.map((c) => {
@@ -149,26 +181,6 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
             );
           })}
 
-          {/* Radius labels */}
-          <text
-            x={center + 4}
-            y={center - settings.hearingRadius * pxPerBlock + 10}
-            fontSize="8.5"
-            fontFamily="JetBrains Mono, monospace"
-            fill="#14B8A6"
-          >
-            Слух {settings.hearingRadius}м
-          </text>
-          <text
-            x={center + 4}
-            y={center - settings.resetDistance * pxPerBlock - 4}
-            fontSize="8.5"
-            fontFamily="JetBrains Mono, monospace"
-            fill="#F59E0B"
-          >
-            Сброс {settings.resetDistance}м
-          </text>
-
           {/* Acoustic Ripples */}
           {ripples.map((r) => {
             const age = simTime - r.createdAt;
@@ -189,8 +201,8 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
             );
           })}
 
-          {/* Observer at Center */}
-          <g transform={`translate(${center}, ${center}) rotate(${cameraYaw})`}>
+          {/* Observer at selfPos */}
+          <g transform={`translate(${selfPx.cx}, ${selfPx.cy}) rotate(${cameraYaw})`}>
             <polygon
               points="0,-9 6,6 0,3 -6,6"
               fill="#D6CFBE"
@@ -203,7 +215,7 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
           {bots.map((bot) => {
             const { cx, cy } = toPx(bot.x, bot.z);
             const tracked = markerByBot.get(bot.id);
-            const { distance } = computeBearingAndDistance(bot.x, bot.z);
+            const { distance } = computeBearingAndDistance(bot.x, bot.z, selfPos.x, selfPos.z);
             const isSelected = bot.id === selectedBotId;
             const isOutOfReset = distance >= settings.resetDistance;
 

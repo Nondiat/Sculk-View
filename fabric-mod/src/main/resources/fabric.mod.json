@@ -8,6 +8,7 @@
     "CustomMod"
   ],
   "license": "MIT",
+  "icon": "assets/sculkcompass/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [

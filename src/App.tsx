@@ -4,14 +4,16 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2 } from 'lucide-react';
+import { Compass, Sliders, Volume2 } from 'lucide-react';
 import { InspectorPanel } from './components/InspectorPanel';
 import { MinecraftViewport } from './components/MinecraftViewport';
+import { ModSettingsModal } from './components/ModSettingsModal';
 import type {
   AcousticRipple,
   BotPlayer,
   CompassSettings,
   DetectionRecord,
+  PlayerPosition,
   SoundKind,
 } from './types/compass';
 import {
@@ -21,6 +23,7 @@ import {
   shortestSignedAngle,
 } from './utils/compassMath';
 import { playSculkSensorSound } from './utils/sculkAudio';
+import { getGroundHeightAt } from './utils/terrainHeight';
 
 const INITIAL_BOTS: BotPlayer[] = [
   {
@@ -70,10 +73,12 @@ const DEFAULT_SETTINGS: CompassSettings = {
   resetDistance: 50,
   hearingRadius: 44,
   retentionMinutes: 10,
+  tiltMode: 'dynamic',
   tiltDeg: 56,
   scale: 1.3,
   offsetY: 26,
   bgOpacity: 0.8,
+  northArrowOpacity: 0.9,
   fovOcclusionEnabled: true,
   sculkSoundEnabled: true,
   sculkSoundVolume: 0.18,
@@ -95,7 +100,13 @@ interface BotMotionState {
 }
 
 export default function App() {
+  const [selfPos, setSelfPos] = useState<PlayerPosition>(() => ({
+    x: 0,
+    y: getGroundHeightAt(0, 0),
+    z: 0,
+  }));
   const [cameraYaw, setCameraYaw] = useState<number>(15);
+  const [cameraPitch, setCameraPitch] = useState<number>(4);
   const [activeSlot, setActiveSlot] = useState<number>(1);
   const [bots, setBots] = useState<BotPlayer[]>(INITIAL_BOTS);
   const [settings, setSettings] = useState<CompassSettings>(DEFAULT_SETTINGS);
@@ -103,6 +114,10 @@ export default function App() {
   const [lastFeedback, setLastFeedback] = useState<string | null>(null);
   const [botsMoving, setBotsMoving] = useState<boolean>(false);
   const [autoFootsteps, setAutoFootsteps] = useState<boolean>(true);
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [isArenaOpen, setIsArenaOpen] = useState<boolean>(false);
+  const isSettingsOpenRef = useRef<boolean>(false);
+  isSettingsOpenRef.current = isSettingsOpen;
 
   const [simTime, setSimTime] = useState<number>(0);
   const simTimeRef = useRef<number>(0);
@@ -135,6 +150,15 @@ export default function App() {
   const cameraYawRef = useRef(cameraYaw);
   cameraYawRef.current = cameraYaw;
 
+  const cameraPitchRef = useRef(cameraPitch);
+  cameraPitchRef.current = cameraPitch;
+
+  const selfPosRef = useRef(selfPos);
+  selfPosRef.current = selfPos;
+
+  const selfVelYRef = useRef<number>(0);
+  const pressedKeysRef = useRef<Set<string>>(new Set());
+
   const botMotionRef = useRef<Record<string, BotMotionState>>({
     'bot-1': { headingRad: 0.4, speed: 3.8, nextStepAt: 1200 },
     'bot-2': { headingRad: 2.1, speed: 4.2, nextStepAt: 2400 },
@@ -148,6 +172,13 @@ export default function App() {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
+  const handleResetPosition = useCallback(() => {
+    const startPos: PlayerPosition = { x: 0, y: getGroundHeightAt(0, 0), z: 0 };
+    selfPosRef.current = startPos;
+    selfVelYRef.current = 0;
+    setSelfPos(startPos);
+  }, []);
+
   const handleMoveBot = useCallback((botId: string, x: number, z: number) => {
     setBots((prev) => prev.map((b) => (b.id === botId ? { ...b, x, z } : b)));
   }, []);
@@ -159,7 +190,8 @@ export default function App() {
 
       const soundKind = kind ?? SOUND_KINDS[Math.floor(Math.random() * SOUND_KINDS.length)];
       const nowSim = simTimeRef.current;
-      const { distance, bearing } = computeBearingAndDistance(bot.x, bot.z);
+      const curSelf = selfPosRef.current;
+      const { distance, bearing } = computeBearingAndDistance(bot.x, bot.z, curSelf.x, curSelf.z);
       const deltaYaw = shortestSignedAngle(bearing, cameraYawRef.current);
       const heard = distance <= settings.hearingRadius && distance < settings.resetDistance;
 
@@ -254,68 +286,167 @@ export default function App() {
   const handleTriggerSoundRef = useRef(handleTriggerSound);
   handleTriggerSoundRef.current = handleTriggerSound;
 
-  // Simulation clock + autonomous bot patrol
+  // Unified 60fps simulation loop: Minecraft walking/jumping/look + 50ms bot patrol & acoustic clock
   useEffect(() => {
     let lastReal = performance.now();
-    const interval = window.setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(200, now - lastReal);
+    let simSyncAccum = 0;
+    let rafId = 0;
+    let disposed = false;
+
+    const step = (now: number) => {
+      if (disposed) return;
+
+      const dtMs = Math.min(50, Math.max(1, now - lastReal));
+      const dtSec = dtMs / 1000;
       lastReal = now;
-      simTimeRef.current += dt;
-      const nextSimTime = simTimeRef.current;
-      setSimTime(nextSimTime);
-      setRipples((prev) => prev.filter((r) => nextSimTime - r.createdAt < 1000));
 
-      if (botsMoving) {
-        const dtSec = dt / 1000;
-        const stepTriggers: string[] = [];
+      simTimeRef.current += dtMs;
+      simSyncAccum += dtMs;
 
-        setBots((prevBots) =>
-          prevBots.map((bot) => {
-            const motion = botMotionRef.current[bot.id] ?? {
-              headingRad: 0.5,
-              speed: 3.8,
-              nextStepAt: nextSimTime + 3500,
-            };
+      // 1) Keyboard look (Arrow keys)
+      const keys = pressedKeysRef.current;
+      let yawDelta = 0;
+      let pitchDelta = 0;
+      if (keys.has('ArrowLeft')) yawDelta -= 125 * dtSec;
+      if (keys.has('ArrowRight')) yawDelta += 125 * dtSec;
+      if (keys.has('ArrowUp')) pitchDelta -= 95 * dtSec;
+      if (keys.has('ArrowDown')) pitchDelta += 95 * dtSec;
 
-            // Gentle wandering curve
-            motion.headingRad += (Math.sin(nextSimTime * 0.0007 + bot.x * 0.05) * 0.9) * dtSec;
+      if (yawDelta !== 0) {
+        const nextYaw = normalizeAngle360(cameraYawRef.current + yawDelta);
+        cameraYawRef.current = nextYaw;
+        setCameraYaw(nextYaw);
+      }
+      if (pitchDelta !== 0) {
+        const nextPitch = Math.max(-85, Math.min(85, cameraPitchRef.current + pitchDelta));
+        cameraPitchRef.current = nextPitch;
+        setCameraPitch(nextPitch);
+      }
 
-            let nx = bot.x + Math.cos(motion.headingRad) * motion.speed * dtSec;
-            let nz = bot.z + Math.sin(motion.headingRad) * motion.speed * dtSec;
-            const dist = Math.hypot(nx, nz);
+      // 2) Minecraft-style WASD + Shift sprint + Space jump movement
+      const forwardInput = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
+      const strafeInput = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+      const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight');
 
-            // Keep bots orbiting within 9..54 blocks so user sees FOV crossing & 50+m border tests
-            if (dist < 9) {
-              motion.headingRad = Math.atan2(nz, nx);
-              nx = Math.cos(motion.headingRad) * 9.2;
-              nz = Math.sin(motion.headingRad) * 9.2;
-            } else if (dist > 54) {
-              motion.headingRad = Math.atan2(-nz, -nx) + (Math.random() - 0.5) * 0.6;
-              nx = (nx / dist) * 53.5;
-              nz = (nz / dist) * 53.5;
-            }
+      const cur = selfPosRef.current;
+      let nx = cur.x;
+      let nz = cur.z;
+      let ny = cur.y;
+      let vy = selfVelYRef.current;
 
-            if (autoFootsteps && nextSimTime >= motion.nextStepAt) {
-              motion.nextStepAt = nextSimTime + 3200 + Math.random() * 2000;
-              stepTriggers.push(bot.id);
-            }
+      if (forwardInput !== 0 || strafeInput !== 0) {
+        const len = Math.hypot(forwardInput, strafeInput);
+        const fNorm = forwardInput / len;
+        const sNorm = strafeInput / len;
 
-            botMotionRef.current[bot.id] = motion;
-            return { ...bot, x: nx, z: nz };
-          }),
-        );
+        const yawRad = (cameraYawRef.current * Math.PI) / 180;
+        const fwdX = Math.sin(yawRad);
+        const fwdZ = -Math.cos(yawRad);
+        const rightX = Math.cos(yawRad);
+        const rightZ = Math.sin(yawRad);
 
-        if (stepTriggers.length > 0) {
-          stepTriggers.forEach((id) => handleTriggerSoundRef.current(id, 'Шаги'));
+        const speed = sprinting ? 7.6 : 4.6;
+        const candX = Math.max(-51, Math.min(51, cur.x + (fwdX * fNorm + rightX * sNorm) * speed * dtSec));
+        const candZ = Math.max(-51, Math.min(51, cur.z + (fwdZ * fNorm + rightZ * sNorm) * speed * dtSec));
+
+        // Step up 1-block terrain ledges smoothly; block against taller walls unless jumped
+        const stepCeiling = cur.y + 1.05;
+        if (getGroundHeightAt(candX, cur.z) <= stepCeiling) {
+          nx = candX;
+        }
+        if (getGroundHeightAt(nx, candZ) <= stepCeiling) {
+          nz = candZ;
         }
       }
-    }, 50);
 
-    return () => window.clearInterval(interval);
+      const groundAtNext = getGroundHeightAt(nx, nz);
+      const onGround = cur.y <= getGroundHeightAt(cur.x, cur.z) + 0.05 && vy <= 0.01;
+      if (keys.has('Space') && onGround) {
+        vy = 8.4;
+      }
+
+      vy -= 24 * dtSec;
+      ny = cur.y + vy * dtSec;
+      if (ny <= groundAtNext) {
+        ny = groundAtNext;
+        vy = 0;
+      }
+      selfVelYRef.current = vy;
+
+      if (
+        Math.abs(nx - cur.x) > 1e-4 ||
+        Math.abs(ny - cur.y) > 1e-4 ||
+        Math.abs(nz - cur.z) > 1e-4
+      ) {
+        const nextPos = { x: nx, y: ny, z: nz };
+        selfPosRef.current = nextPos;
+        setSelfPos(nextPos);
+      }
+
+      // 3) ~50ms cadence sync for simulation clock, ripples & bot patrol
+      if (simSyncAccum >= 50) {
+        const botDtSec = simSyncAccum / 1000;
+        simSyncAccum = 0;
+        const nextSimTime = simTimeRef.current;
+        setSimTime(nextSimTime);
+        setRipples((prev) =>
+          prev.length > 0 ? prev.filter((r) => nextSimTime - r.createdAt < 1000) : prev,
+        );
+
+        if (botsMoving) {
+          const stepTriggers: string[] = [];
+
+          setBots((prevBots) =>
+            prevBots.map((bot) => {
+              const motion = botMotionRef.current[bot.id] ?? {
+                headingRad: 0.5,
+                speed: 3.8,
+                nextStepAt: nextSimTime + 3500,
+              };
+
+              motion.headingRad += Math.sin(nextSimTime * 0.0007 + bot.x * 0.05) * 0.9 * botDtSec;
+
+              let bx = bot.x + Math.cos(motion.headingRad) * motion.speed * botDtSec;
+              let bz = bot.z + Math.sin(motion.headingRad) * motion.speed * botDtSec;
+              const dist = Math.hypot(bx, bz);
+
+              if (dist < 9) {
+                motion.headingRad = Math.atan2(bz, bx);
+                bx = Math.cos(motion.headingRad) * 9.2;
+                bz = Math.sin(motion.headingRad) * 9.2;
+              } else if (dist > 54) {
+                motion.headingRad = Math.atan2(-bz, -bx) + (Math.random() - 0.5) * 0.6;
+                bx = (bx / dist) * 53.5;
+                bz = (bz / dist) * 53.5;
+              }
+
+              if (autoFootsteps && nextSimTime >= motion.nextStepAt) {
+                motion.nextStepAt = nextSimTime + 3200 + Math.random() * 2000;
+                stepTriggers.push(bot.id);
+              }
+
+              botMotionRef.current[bot.id] = motion;
+              return { ...bot, x: bx, z: bz };
+            }),
+          );
+
+          if (stepTriggers.length > 0) {
+            stepTriggers.forEach((id) => handleTriggerSoundRef.current(id, 'Шаги'));
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+    };
   }, [botsMoving, autoFootsteps]);
 
-  // Purge detections if bot moved beyond resetDistance (50+ blocks) or 10-min timer expired
+  // Purge detections if bot moved beyond resetDistance (50+ blocks) from player or 10-min timer expired
   useEffect(() => {
     setDetections((prev) => {
       let changed = false;
@@ -327,7 +458,7 @@ export default function App() {
           changed = true;
           continue;
         }
-        const { distance } = computeBearingAndDistance(bot.x, bot.z);
+        const { distance } = computeBearingAndDistance(bot.x, bot.z, selfPos.x, selfPos.z);
         if (distance >= settings.resetDistance || simTime >= rec.expiresAt) {
           changed = true;
           continue;
@@ -337,28 +468,75 @@ export default function App() {
 
       return changed ? next : prev;
     });
-  }, [bots, simTime, settings.resetDistance]);
+  }, [bots, simTime, settings.resetDistance, selfPos.x, selfPos.z]);
 
   useEffect(() => {
+    if (isSettingsOpen) {
+      pressedKeysRef.current.clear();
+    }
+  }, [isSettingsOpen]);
+
+  useEffect(() => {
+    const isFormTarget = (target: EventTarget | null) =>
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      if (isFormTarget(e.target)) return;
+
+      if (e.code === 'KeyK') {
+        e.preventDefault();
+        setIsSettingsOpen((v) => !v);
         return;
       }
+
+      if (e.code === 'Escape' && isSettingsOpenRef.current) {
+        e.preventDefault();
+        setIsSettingsOpen(false);
+        return;
+      }
+
+      if (isSettingsOpenRef.current) return;
+
       if (e.key >= '1' && e.key <= '9') {
         setActiveSlot(Number(e.key) - 1);
-      } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a' || e.key.toLowerCase() === 'ф') {
-        setCameraYaw((prev) => normalizeAngle360(prev - 6));
-      } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd' || e.key.toLowerCase() === 'в') {
-        setCameraYaw((prev) => normalizeAngle360(prev + 6));
+        return;
       }
+
+      if (
+        e.code === 'Space' ||
+        e.code === 'ArrowUp' ||
+        e.code === 'ArrowDown' ||
+        e.code === 'ArrowLeft' ||
+        e.code === 'ArrowRight'
+      ) {
+        e.preventDefault();
+      }
+      pressedKeysRef.current.add(e.code);
     };
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      pressedKeysRef.current.delete(e.code);
+    };
+
+    const handleBlur = () => {
+      pressedKeysRef.current.clear();
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
+    };
   }, []);
 
   const handleTriggerRandomSound = useCallback(() => {
     const audibleBots = bots.filter((b) => {
-      const { distance } = computeBearingAndDistance(b.x, b.z);
+      const { distance } = computeBearingAndDistance(b.x, b.z, selfPos.x, selfPos.z);
       return distance <= settings.hearingRadius && distance < settings.resetDistance;
     });
     const pool = audibleBots.length > 0 ? audibleBots : bots;
@@ -367,7 +545,7 @@ export default function App() {
       setSelectedBotId(picked.id);
       handleTriggerSound(picked.id);
     }
-  }, [bots, settings.hearingRadius, settings.resetDistance, handleTriggerSound]);
+  }, [bots, selfPos.x, selfPos.z, settings.hearingRadius, settings.resetDistance, handleTriggerSound]);
 
   const handleAdvanceTime = useCallback((ms: number) => {
     simTimeRef.current += ms;
@@ -380,8 +558,8 @@ export default function App() {
   }, []);
 
   const computedMarkers = useMemo(
-    () => computeMarkers(bots, detections, cameraYaw, simTime, settings),
-    [bots, detections, cameraYaw, simTime, settings],
+    () => computeMarkers(bots, detections, cameraYaw, simTime, settings, selfPos.x, selfPos.z),
+    [bots, detections, cameraYaw, simTime, settings, selfPos.x, selfPos.z],
   );
 
   return (
@@ -437,56 +615,123 @@ export default function App() {
           >
             FOV: {settings.fovMode === 'auto' ? 'Авто' : 'Ручной'}
           </button>
+          <button
+            type="button"
+            onClick={() =>
+              handleUpdateSettings({
+                tiltMode: settings.tiltMode === 'dynamic' ? 'manual' : 'dynamic',
+              })
+            }
+            className={`transition-colors whitespace-nowrap shrink-0 ${
+              settings.tiltMode === 'dynamic'
+                ? 'text-[#22D3EE] underline underline-offset-4'
+                : 'hover:text-[#E6F1F5]'
+            }`}
+          >
+            Наклон: {settings.tiltMode === 'dynamic' ? 'Динам.' : 'Ручной'}
+          </button>
         </nav>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsArenaOpen((v) => !v)}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              isArenaOpen
+                ? 'bg-[#123242] border-[#22D3EE]/55 text-[#67E8F9]'
+                : 'bg-[#08131C] hover:bg-[#0D1E2C] border-[#1A3344] text-[#9AB5C1] hover:text-[#E6F1F5]'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Арена</span>
+          </button>
+
           <button
             type="button"
             onClick={handleTriggerRandomSound}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0F2C38] hover:bg-[#143B4B] border border-[#22D3EE]/35 text-xs font-semibold text-[#67E8F9] transition-colors whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0F2C38] hover:bg-[#143B4B] border border-[#22D3EE]/35 text-xs font-semibold text-[#67E8F9] transition-colors whitespace-nowrap shrink-0"
           >
             <Volume2 className="w-3.5 h-3.5" />
-            <span>Случайный звук</span>
+            <span className="hidden sm:inline">Случайный звук</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsSettingsOpen(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#102E3D] hover:bg-[#163F53] border border-[#22D3EE]/45 text-xs font-semibold text-[#E6F1F5] transition-colors whitespace-nowrap shrink-0"
+          >
+            <Sliders className="w-3.5 h-3.5 text-[#22D3EE]" />
+            <span>Настройки (K)</span>
           </button>
         </div>
       </header>
 
-      {/* Main Two-Zone Workbench */}
-      <main className="flex-1 flex flex-col lg:flex-row gap-4 p-4 max-w-[1600px] w-full mx-auto">
-        <section className="flex-1 min-w-0 flex flex-col">
+      {/* Full-Viewport 3D Minecraft World Preview */}
+      <main className="relative flex-1 flex flex-col p-4 max-w-[1600px] w-full mx-auto">
+        <section className="flex-1 min-h-0 flex flex-col">
           <MinecraftViewport
+            selfPos={selfPos}
             cameraYaw={cameraYaw}
+            cameraPitch={cameraPitch}
             onChangeYaw={setCameraYaw}
+            onChangePitch={setCameraPitch}
             bots={bots}
             markers={computedMarkers}
+            ripples={ripples}
             settings={settings}
             activeSlot={activeSlot}
             onSelectSlot={setActiveSlot}
+            botsMoving={botsMoving}
+            disablePointerLock={isSettingsOpen || isArenaOpen}
           />
         </section>
 
-        <InspectorPanel
-          cameraYaw={cameraYaw}
-          onChangeYaw={setCameraYaw}
-          bots={bots}
-          markers={computedMarkers}
-          ripples={ripples}
-          settings={settings}
-          onUpdateSettings={handleUpdateSettings}
-          simTime={simTime}
-          selectedBotId={selectedBotId}
-          onSelectBot={setSelectedBotId}
-          onMoveBot={handleMoveBot}
-          onTriggerSound={handleTriggerSound}
-          onAdvanceTime={handleAdvanceTime}
-          onClearDetections={handleClearDetections}
-          lastFeedback={lastFeedback}
-          botsMoving={botsMoving}
-          onToggleBotsMoving={() => setBotsMoving((v) => !v)}
-          autoFootsteps={autoFootsteps}
-          onToggleAutoFootsteps={() => setAutoFootsteps((v) => !v)}
-        />
+        {/* Optional Floating Arena & Players Drawer */}
+        {isArenaOpen && (
+          <div className="fixed top-[68px] right-4 bottom-4 z-40 w-[calc(100vw-2rem)] sm:w-[400px]">
+            <InspectorPanel
+              selfPos={selfPos}
+              onResetPosition={handleResetPosition}
+              cameraYaw={cameraYaw}
+              cameraPitch={cameraPitch}
+              onChangeYaw={setCameraYaw}
+              onChangePitch={setCameraPitch}
+              bots={bots}
+              markers={computedMarkers}
+              ripples={ripples}
+              settings={settings}
+              onUpdateSettings={handleUpdateSettings}
+              simTime={simTime}
+              selectedBotId={selectedBotId}
+              onSelectBot={setSelectedBotId}
+              onMoveBot={handleMoveBot}
+              onTriggerSound={handleTriggerSound}
+              onAdvanceTime={handleAdvanceTime}
+              onClearDetections={handleClearDetections}
+              lastFeedback={lastFeedback}
+              botsMoving={botsMoving}
+              onToggleBotsMoving={() => setBotsMoving((v) => !v)}
+              autoFootsteps={autoFootsteps}
+              onToggleAutoFootsteps={() => setAutoFootsteps((v) => !v)}
+              onClose={() => setIsArenaOpen(false)}
+            />
+          </div>
+        )}
       </main>
+
+      {/* Mod Settings Modal Window (K key): Left = Settings, Right = Live Compass Preview */}
+      <ModSettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        settings={settings}
+        onUpdateSettings={handleUpdateSettings}
+        onResetDefaults={() => setSettings(DEFAULT_SETTINGS)}
+        cameraYaw={cameraYaw}
+        cameraPitch={cameraPitch}
+        onChangeYaw={setCameraYaw}
+        onChangePitch={setCameraPitch}
+        liveMarkers={computedMarkers}
+      />
     </div>
   );
 }

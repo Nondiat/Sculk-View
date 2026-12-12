@@ -16,17 +16,22 @@ public class SculkCompassConfig {
     private static SculkCompassConfig instance;
 
     public boolean enabled = true;
-    public boolean russianCardinals = true;
+    /** "ru" (С/В/Ю/З), "en" (N/E/S/W), or "dual" (С·N) */
+    public String cardinalLocale = "ru";
     public boolean autoFov = true;
     public float manualFov = 85.0f;
 
-    /** 3D ring tilt in degrees (clamped 50..65) */
+    /** Whether compass 3D tilt reacts dynamically to camera pitch */
+    public boolean dynamicTilt = true;
+    /** Base / manual 3D ring tilt in degrees (clamped 50..65) */
     public float tiltDegrees = 56.0f;
     /** Default HUD scale (1.3x) */
     public float scale = 1.3f;
     /** Vertical offset above hotbar in GUI pixels */
     public int offsetY = 44;
     public float bgOpacity = 0.80f;
+    /** Separate North-ring arrow opacity (0.0..1.0) */
+    public float northArrowOpacity = 0.90f;
 
     /** Initial flash duration in ms (300..1000) */
     public int flashDurationMs = 750;
@@ -66,7 +71,74 @@ public class SculkCompassConfig {
         return def;
     }
 
+    public void resetDefaults() {
+        this.enabled = true;
+        this.cardinalLocale = "ru";
+        this.autoFov = true;
+        this.manualFov = 85.0f;
+        this.dynamicTilt = true;
+        this.tiltDegrees = 56.0f;
+        this.scale = 1.3f;
+        this.offsetY = 44;
+        this.bgOpacity = 0.80f;
+        this.northArrowOpacity = 0.90f;
+        this.flashDurationMs = 750;
+        this.hearingRadius = 44.0;
+        this.resetDistance = 50.0;
+        this.retentionMinutes = 10;
+        this.initialSolidBufferSeconds = 90;
+        this.repeatSolidBonusSeconds = 75;
+        this.fovOcclusionEnabled = true;
+        this.sculkSoundEnabled = true;
+        this.sculkSoundVolume = 0.18f;
+    }
+
+    public void cycleLocale() {
+        if ("ru".equals(cardinalLocale)) {
+            cardinalLocale = "en";
+        } else if ("en".equals(cardinalLocale)) {
+            cardinalLocale = "dual";
+        } else {
+            cardinalLocale = "ru";
+        }
+    }
+
+    public String getLocaleDisplay() {
+        return switch (cardinalLocale) {
+            case "en" -> "N/E/S/W";
+            case "dual" -> "С·N";
+            default -> "С/В/Ю/З";
+        };
+    }
+
+    /**
+     * Computes effective 3D tilt angle:
+     * - Manual mode: fixed tiltDegrees (50..65).
+     * - Dynamic mode:
+     *   - Looking up at -10 deg or higher (pitch <= -10): capped at maximum 65 deg.
+     *   - Horizon (0 deg): tiltDegrees (default 56 deg).
+     *   - Looking down (0..+75 deg): flattens smoothly down to 30 deg.
+     */
+    public float computeEffectiveTiltDeg(float cameraPitchDeg) {
+        float base = Math.max(50.0f, Math.min(65.0f, this.tiltDegrees));
+        if (!this.dynamicTilt) {
+            return base;
+        }
+        if (cameraPitchDeg <= -10.0f) {
+            return 65.0f;
+        }
+        if (cameraPitchDeg < 0.0f) {
+            float t = -cameraPitchDeg / 10.0f;
+            return base + t * (65.0f - base);
+        }
+        float t = Math.min(1.0f, cameraPitchDeg / 75.0f);
+        return base - t * (base - 30.0f);
+    }
+
     public void clampValues() {
+        if (!"ru".equals(cardinalLocale) && !"en".equals(cardinalLocale) && !"dual".equals(cardinalLocale)) {
+            cardinalLocale = "ru";
+        }
         tiltDegrees = Math.max(50.0f, Math.min(65.0f, tiltDegrees));
         scale = Math.max(0.75f, Math.min(1.6f, scale));
         manualFov = Math.max(50.0f, Math.min(120.0f, manualFov));
@@ -75,8 +147,9 @@ public class SculkCompassConfig {
         resetDistance = Math.max(30.0, Math.min(80.0, resetDistance));
         retentionMinutes = Math.max(1, Math.min(15, retentionMinutes));
         bgOpacity = Math.max(0.25f, Math.min(0.95f, bgOpacity));
+        northArrowOpacity = Math.max(0.0f, Math.min(1.0f, northArrowOpacity));
         sculkSoundVolume = Math.max(0.05f, Math.min(0.40f, sculkSoundVolume));
-        offsetY = Math.max(20, Math.min(90, offsetY));
+        offsetY = Math.max(12, Math.min(90, offsetY));
     }
 
     public void save() {
