@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Full-screen interactive HUD Editor allowing free drag-and-drop placement
@@ -57,9 +56,8 @@ public class HudEditorScreen extends Screen {
         // Subtle 30% dark scrim keeping world/hotbar context clear
         graphics.fill(0, 0, this.width, this.height, 0x4D02060B);
 
-        // Handle smooth free-drag interaction across full viewport via LWJGL pointer polling
-        long ctx = GLFW.glfwGetCurrentContext();
-        boolean mouseDown = ctx != 0L && GLFW.glfwGetMouseButton(ctx, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        // Handle smooth free-drag interaction across full viewport via Minecraft's MouseHandler
+        boolean mouseDown = this.minecraft != null && this.minecraft.mouseHandler.isLeftPressed();
 
         float currentX = this.width * cfg.hudX;
         float currentY = this.height * cfg.hudY;
