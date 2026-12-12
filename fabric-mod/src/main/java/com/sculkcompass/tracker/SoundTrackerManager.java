@@ -4,7 +4,6 @@ import com.sculkcompass.config.SculkCompassConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -132,13 +131,9 @@ public final class SoundTrackerManager {
                 volume,
                 1.05f,
                 RandomSource.create(),
-                false,
-                0,
-                SoundInstance.Attenuation.NONE,
                 self.getX() + offsetX,
                 self.getEyeY(),
-                self.getZ() + offsetZ,
-                false
+                self.getZ() + offsetZ
         );
         client.getSoundManager().play(cue);
     }
