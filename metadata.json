@@ -1,0 +1,6 @@
+{
+  "name": "Sculk Compass HUD — Прототип для Fabric 26.3",
+  "description": "Интерактивный HTML/CSS-симулятор 3D-компаса в стиле скалка над хотбаром для тестирования звуковых меток, FOV-скрытия и настроек мода под Fabric 26.3.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

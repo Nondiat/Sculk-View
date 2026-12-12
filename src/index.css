@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sculk-void: #05090e;
+    --sculk-slate: #091118;
+    --sculk-panel: #0d1821;
+    --sculk-border: rgba(34, 211, 238, 0.14);
+    --sculk-cyan: #22d3ee;
+    --sculk-teal: #0d9488;
+    --sculk-bone: #d6cfbe;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes sculk-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18);
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+  50% {
+    opacity: 0.25;
+    transform: translate(-50%, -50%) scale(0.86);
+    filter: drop-shadow(0 0 2px currentColor);
+  }
+}
+
+@keyframes sculk-ring-pulse {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+  50% {
+    opacity: 0.2;
+    filter: drop-shadow(0 0 2px currentColor);
+  }
+}
+
+@keyframes acoustic-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-sculk-flash {
+  animation: sculk-pulse 0.28s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-sculk-ring-flash {
+  animation: sculk-ring-pulse 0.28s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-acoustic-ripple {
+  animation: acoustic-ripple 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom thin scrollbar for dark Sculk inspector panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060b11;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #172a36;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1f3b4d;
+}
+
+/* Range inputs in Sculk theme */
+input[type="range"].sculk-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: #12212c;
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  outline: none;
+}
+
+input[type="range"].sculk-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #22d3ee;
+  border: 1px solid #062830;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.45);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].sculk-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].sculk-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #22d3ee;
+  border: 1px solid #062830;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.45);
+}
