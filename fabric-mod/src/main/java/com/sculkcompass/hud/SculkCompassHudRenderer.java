@@ -7,7 +7,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.player.AbstractClientPlayer;
 import org.joml.Matrix3x2fStack;
 
@@ -20,7 +20,7 @@ public final class SculkCompassHudRenderer {
 
     public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.level == null || client.options.hideGui) {
+        if (client.player == null || client.level == null) {
             return;
         }
 
@@ -30,7 +30,7 @@ public final class SculkCompassHudRenderer {
         }
 
         float cameraBearing = SoundTrackerManager.minecraftYawToCompassBearing(
-                client.gameRenderer.getMainCamera().yRot()
+                client.gameRenderer.mainCamera().yRot()
         );
         SoundTrackerManager.updateFrameAlphas(client, cameraBearing);
 
@@ -124,7 +124,7 @@ public final class SculkCompassHudRenderer {
             int headX = mx - headSize / 2;
             int headY = my - 16;
             if (playerEntity != null) {
-                PlayerFaceRenderer.draw(graphics, playerEntity.getSkin(), headX, headY, headSize);
+                PlayerFaceExtractor.extractRenderState(graphics, playerEntity.getSkin(), headX, headY, headSize);
             } else {
                 graphics.fill(headX, headY, headX + headSize, headY + headSize, accentColor);
             }

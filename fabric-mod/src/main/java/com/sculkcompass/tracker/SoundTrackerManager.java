@@ -127,7 +127,7 @@ public final class SoundTrackerManager {
         double offsetZ = len > 0.001 ? (dz / len) * 2.0 : 0.0;
 
         SimpleSoundInstance cue = new SimpleSoundInstance(
-                SoundEvents.SCULK_CLICKING.value(),
+                SoundEvents.SCULK_CLICKING,
                 SoundSource.PLAYERS,
                 volume,
                 1.05f,

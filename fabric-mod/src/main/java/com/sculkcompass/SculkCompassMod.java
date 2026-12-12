@@ -7,12 +7,11 @@ import com.sculkcompass.hud.SculkCompassHudRenderer;
 import com.sculkcompass.tracker.SoundTrackerManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public class SculkCompassMod implements ClientModInitializer {
     public static final String MOD_ID = "sculkcompass";
@@ -23,10 +22,10 @@ public class SculkCompassMod implements ClientModInitializer {
     public void onInitializeClient() {
         SculkCompassConfig.get();
 
-        openConfigKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        openConfigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.sculkcompass.config",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_K,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_K,
                 KeyMapping.Category.MISC
         ));
 
@@ -39,7 +38,7 @@ public class SculkCompassMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SoundTrackerManager.tick(client);
             while (openConfigKey.consumeClick()) {
-                client.setScreen(new SculkConfigScreen(client.screen));
+                client.gui.setScreen(new SculkConfigScreen(client.gui.screen()));
             }
         });
     }

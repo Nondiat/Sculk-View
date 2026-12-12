@@ -161,7 +161,7 @@ public class SculkConfigScreen extends Screen {
                 btn -> {
                     cfg.save();
                     if (this.minecraft != null) {
-                        this.minecraft.setScreen(this.parent);
+                        this.minecraft.gui.setScreen(this.parent);
                     }
                 }
         ).bounds(this.width / 2 - 100, this.height - 32, 200, 20).build());
@@ -178,7 +178,7 @@ public class SculkConfigScreen extends Screen {
     public void onClose() {
         cfg.save();
         if (this.minecraft != null) {
-            this.minecraft.setScreen(this.parent);
+            this.minecraft.gui.setScreen(this.parent);
         }
     }
 
