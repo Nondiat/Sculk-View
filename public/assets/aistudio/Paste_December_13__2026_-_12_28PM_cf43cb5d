@@ -1,0 +1,1322 @@
+Prism Launcher version: 12.0.0 (official)
+
+Launched instance in online mode
+
+login.microsoftonline.com resolves to:
+  **.**.**.**, **.**.**.**, **.**.**.**, **.**.**.**, **.**.**.**, **.**.**.**, **.**.**.**, **.**.**.**
+
+session.minecraft.net resolves to:
+  **.**.**.**
+
+textures.minecraft.net resolves to:
+  **.**.**.**
+
+api.mojang.com resolves to:
+  **.**.**.**
+
+Minecraft folder is:
+  C:/Users/********/AppData/Roaming/PrismLauncher/instances/26.3 На все случаи жизни 2/minecraft
+
+Java path is:
+  C:/Users/********/AppData/Roaming/PrismLauncher/java/eclipse_temurin_jre25.0.5 8/bin/javaw.exe
+Java is version 25.0.5, using 64 (amd64) architecture, from Eclipse Adoptium
+
+OS: Windows 11 Version 26H2 | winnt | 10.0.26300
+CPU: Intel(R) Core(TM) i3-9100 CPU @ 3.60GHz
+RAM: 16259 MiB (available: 6883 MiB)
+GPU: NVIDIA GeForce GTX 1650
+GPU: Intel(R) UHD Graphics 630
+GPU: Microsoft Basic Render Driver
+
+Components:
+  1) LWJGL 3 (org.lwjgl3) 3.4.3
+  2) Minecraft (net.minecraft) 26.3
+  3) Intermediary Mappings (net.fabricmc.intermediary) 26.3
+  4) Fabric Loader (net.fabricmc.fabric-loader) 0.20.1
+
+Launcher: standard
+Main class: net.fabricmc.loader.impl.launch.knot.KnotClient
+
+Mods:
+  [✔] 2.0.2 26.3 fabric
+  [✔] appleskin-fabric-mc26.3-3.0.10
+  [✔] architectury-fabric-22.1.7
+  [✔] async-fabric-0.2.6-hotfix
+  [✔] autotools-fabric-3.4.3
+  [✔] BetterF3-20.0.0-Fabric-26.3
+  [✔] better-selection-mc-1.9.1
+  [✔] blockus-2.18.5-26.3
+  [✔] carryon-fabric-26.3-2.12.2
+  [✔] centered-crosshair 26.3-1.6.0
+  [✔] chatanimation-fabric-1.3.5 mc26.3
+  [✔] chatpatches-8.0.0 26.3-fabric
+  [✔] chest-preview-1.0.0 26.3
+  [✔] cloth-config-fabric-26.3.161
+  [✔] Clumps-fabric-26.3-26.3.2
+  [✔] continuity-3.0.1 26.3
+  [✔] cullleaves-fabric-4.1.2 26.3
+  [✔] cwb-5.0.0 26.3
+  [✔] debugify-26.3.0.0
+  [✔] easegui-fabric-1.0.0 26.3
+  [✔] entityculling-fabric-1.12.3-mc26.3
+  [✔] fabric-api-0.169.0 26.3
+  [✔] fabric-language-kotlin-1.14.4 kotlin.2.5.0
+  [✔] fabrishot-1.19.0
+  [✔] FallingTree-26.3-25
+  [✔] FarmersDelight-26.3-3.6.31-refabricated
+  [✔] ferritecore-9.0.0-fabric
+  [✔] ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric
+  [✔] held-item-info-1.9.3
+  [✔] hotwire-0.9.7.6-beta.4 mc26.1-26.4
+  [✔] ImmediatelyFast-Fabric-1.17.1 26.3
+  [✔] infinity_item_editor_re-26.3-1.5.0-B-F
+  [✔] InventoryProfilesNext-fabric-26.3-2.3.8
+  [✔] iris-fabric-1.11.7 mc26.3
+  [✘] Item Editor-26.3-b25.jar (disabled)
+  [✘] jacaranda-1.0.7-fabric-26.3.jar (disabled)
+  [✔] Jade-mc26.3-Fabric-26.3.5
+  [✔] journeymap-fabric-26.3-6.0.12
+  [✔] konkrete_fabric_1.11.1_MC_26.3
+  [✔] lambdynamiclights-4.13.1 26.3
+  [✔] language-reload-1.7.8 26.3
+  [✔] libIPN-fabric-26.3-6.9.0
+  [✔] lithium-fabric-0.26.6 mc26.3
+  [✔] MapFrontiers-26.3-fabric-3.0.0-beta.14
+  [✔] modernfix-5.27.21-build.1
+  [✔] modmenu-21.0.3
+  [✔] MouseTweaks-fabric-mc26.3-2.31
+  [✔] nmc-fabric-26.3-3.3
+  [✔] no-resource-pack-warnings-1.5.0
+  [✔] ok_zoomer-19.0.0-beta.3
+  [✔] placeholder-api-3.2.0 26.3
+  [✔] polytone-26.3-6.9.1-fabric
+  [✔] PrickleMC-fabric-MC26.3-26.3.0.2
+  [✔] punchy-3.2c-fabric-26.3
+  [✔] punchy-moves-1.1-fabric-26.3
+  [✔] Quick Skin - Fabric - 26.3-5.0.3
+  [✔] quick-pack-fabric-1.5.2 26.3
+  [✔] Resourcify (26.3-fabric)-1.8.8
+  [✔] sculk-compass-1.0 26.3
+  [✔] shulkerboxtooltip-fabric-5.4.3 26.3
+  [✔] smoothscroll-3.0.2
+  [✔] smoothswapping-0.9.11-26.3-fabric
+  [✔] sodium-extra-fabric-0.9.4 mc26.3
+  [✔] sodium-fabric-0.9.2 mc26.3
+  [✔] steamcraft-26.3-fabric
+  [✔] tooltip-scroll-1.6.0 26.3
+  [✔] ViaFabricPlus-5.1.4
+  [✔] voicechat-fabric-2.6.27 26.3
+  [✔] voxy-0.2.20-beta
+  [✔] wanderingtraveler-fabric-2.0.0
+  [✔] weatherglass-0.6.2-26.3-fabric
+  [✔] yet_another_config_lib_v3-3.9.12 26.3-fabric
+
+Traits:
+  feature:is_quick_play_singleplayer
+  XR:Initial
+  FirstThreadOnMacOS
+  feature:is_quick_play_multiplayer
+
+Libraries:
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-freetype-natives-windows-x86/3.4.3-mojang-2.15.0.3/lwjgl-freetype-natives-windows-x86-3.4.3-mojang-2.15.0.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-freetype-natives-windows/3.4.3-mojang-2.15.0.3/lwjgl-freetype-natives-windows-3.4.3-mojang-2.15.0.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0.3/lwjgl-freetype-3.4.3-mojang-2.15.0.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-jemalloc-natives-windows-x86/3.4.3/lwjgl-jemalloc-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-jemalloc-natives-windows/3.4.3/lwjgl-jemalloc-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-natives-windows-x86/3.4.3/lwjgl-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-natives-windows/3.4.3/lwjgl-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-openal-natives-windows-x86/3.4.3/lwjgl-openal-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-openal-natives-windows/3.4.3/lwjgl-openal-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-opengl-natives-windows-x86/3.4.3/lwjgl-opengl-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-opengl-natives-windows/3.4.3/lwjgl-opengl-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-sdl-natives-windows-x86/3.4.3/lwjgl-sdl-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-sdl-natives-windows/3.4.3/lwjgl-sdl-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-shaderc-natives-windows-x86/3.4.3/lwjgl-shaderc-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-shaderc-natives-windows/3.4.3/lwjgl-shaderc-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-spng-natives-windows-x86/3.4.3/lwjgl-spng-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-spng-natives-windows/3.4.3/lwjgl-spng-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-spng/3.4.3/lwjgl-spng-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-spvc-natives-windows-x86/3.4.3/lwjgl-spvc-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-spvc-natives-windows/3.4.3/lwjgl-spvc-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-stb-natives-windows-x86/3.4.3/lwjgl-stb-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-stb-natives-windows/3.4.3/lwjgl-stb-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-vma-natives-windows-x86/3.4.3/lwjgl-vma-natives-windows-x86-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-vma-natives-windows/3.4.3/lwjgl-vma-natives-windows-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl-vulkan/3.4.3/lwjgl-vulkan-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/at/yawk/lz4/lz4-java/1.10.1/lz4-java-1.10.1.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/authlib/10.0.77/authlib-10.0.77.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/datafixerupper/10.0.21/datafixerupper-10.0.21.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/jtracy/1.14.38/jtracy-1.14.38.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/jtracy-natives-windows/1.14.38/jtracy-natives-windows-1.14.38.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-buffer/4.2.16.Final/netty-buffer-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-codec-base/4.2.16.Final/netty-codec-base-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-codec-compression/4.2.16.Final/netty-codec-compression-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-codec-http/4.2.16.Final/netty-codec-http-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-common/4.2.16.Final/netty-common-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-handler/4.2.16.Final/netty-handler-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-resolver/4.2.16.Final/netty-resolver-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-transport-classes-epoll/4.2.16.Final/netty-transport-classes-epoll-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-transport-classes-kqueue/4.2.16.Final/netty-transport-classes-kqueue-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-transport-native-unix-common/4.2.16.Final/netty-transport-native-unix-common-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/io/netty/netty-transport/4.2.16.Final/netty-transport-4.2.16.Final.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/net/fabricmc/intermediary/26.3/intermediary-26.3.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/net/fabricmc/sponge-mixin/0.17.5 mixin.0.8.7/sponge-mixin-0.17.5 mixin.0.8.7.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar
+  C:/Users/********/AppData/Roaming/PrismLauncher/libraries/com/mojang/minecraft/26.3/minecraft-26.3-client.jar
+
+Native libraries:
+
+Natives path:
+  C:/Users/********/AppData/Roaming/PrismLauncher/instances/26.3 На все случаи жизни 2/natives
+
+Minecraft arguments:
+  --username  --version 26.3 --gameDir C:/Users/********/AppData/Roaming/PrismLauncher/instances/26.3 На все случаи жизни 2/minecraft --assetsDir C:/Users/********/AppData/Roaming/PrismLauncher/assets --assetIndex 34 --uuid  --accessToken  --versionType release
+
+Window size: max (if available)
+
+Java arguments:
+  -Duser.language=en -XX:StackShadowPages=32 -XX: UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics -XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump -Xms512m -Xmx8192m
+
+Minecraft process ID: 7632
+
+
+[12:26:01] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[12:26:01] [ForkJoinPool-1-worker-1/WARN]: Mod punchy uses the version 3.2c which isn't compatible with Loader's extended semantic version format (Could not parse version number component '2c'!), SemVer is recommended for reliably evaluating dependencies and prioritizing newer version
+[12:26:02] [main/WARN]: Warnings were found!
+ - Mod 'Polytone' (polytone) 26.3-6.9.1 recommends version 26.3-1.14.1 or later of nautilus_studio, which is missing!
+	 - You should install version 26.3-1.14.1 or later of nautilus_studio for the optimal experience.
+[12:26:02] [main/INFO]: Loading 198 mods:
+	- appleskin 3.0.10 mc26.3
+	- architectury 22.1.7
+	- async 0.2.6-hotfix
+	   |-- fabric-permissions-api-v0 0.7.0
+	   |-- io_github_axalotldev_api 1.0.7
+	   \-- mixinsquared 0.3.9
+	- autotools 3.4.3
+	- better-selection 1.9.1
+	- betterf3 20.0.0
+	- blockus 2.18.5 26.3
+	- carryon 2.12.2
+	- centered-crosshair 1.6.0
+	- chatanimation 1.3.5
+	   \-- emlib 1.0.5
+	- chatpatches 8.0.0
+	- chestpreview 1.0.0 26.3
+	- cloth-config 26.3.161
+	   \-- cloth-basic-math 0.6.1
+	- clumps 26.3.2
+	- continuity 3.0.1 26.3
+	- cullleaves 4.1.2
+	   \-- midnightlib 1.9.3
+	- cwb 5.0.0 26.3
+	- debugify **.**.**.**
+	- easegui 1.0.0 26.3
+	- emi 2.0.0 26.3 fabric
+	- entityculling 1.12.3
+	   |-- transition 1.0.29
+	   \-- trender 1.0.18
+	- fabric-api 0.169.0 26.3
+	   |-- fabric-advancement-api-v1 1.0.4 12f409e25d
+	   |-- fabric-api-base 2.1.1 83db0abb5d
+	   |-- fabric-api-lookup-api-v1 2.0.27 3434d6d95d
+	   |-- fabric-biome-api-v1 20.2.3 423307765d
+	   |-- fabric-block-api-v1 3.1.3 12f409e25d
+	   |-- fabric-block-getter-api-v2 2.0.12 ac417a8a5d
+	   |-- fabric-command-api-v2 3.1.5 12f409e25d
+	   |-- fabric-content-registries-v0 15.0.10 74ed1ea55d
+	   |-- fabric-convention-tags-v2 4.10.8 187b64905d
+	   |-- fabric-crash-report-info-v1 1.0.9 fcdff87f5d
+	   |-- fabric-creative-tab-api-v1 5.0.25 12f409e25d
+	   |-- fabric-data-attachment-api-v1 2.2.38 af2d4d095d
+	   |-- fabric-data-generation-api-v1 27.4.6 187b64905d
+	   |-- fabric-debug-api-v1 1.0.8 5af7744b5d
+	   |-- fabric-dimensions-v1 5.1.23 12f409e25d
+	   |-- fabric-entity-events-v1 6.0.7 12f409e25d
+	   |-- fabric-events-interaction-v0 5.3.13 12f409e25d
+	   |-- fabric-game-rule-api-v1 4.0.13 3434d6d95d
+	   |-- fabric-item-api-v1 14.8.4 12f409e25d
+	   |-- fabric-key-mapping-api-v1 2.1.2 eef706a05d
+	   |-- fabric-lifecycle-events-v1 4.1.12 12f409e25d
+	   |-- fabric-loot-api-v3 4.0.12 12f409e25d
+	   |-- fabric-menu-api-v1 2.0.34 ed66f0a35d
+	   |-- fabric-message-api-v1 7.1.3 12f409e25d
+	   |-- fabric-mod-protocol-api-v1 1.0.2 35b73b605d
+	   |-- fabric-model-loading-api-v1 8.1.4 54bb04825d
+	   |-- fabric-networking-api-v1 6.4.4 12f409e25d
+	   |-- fabric-object-builder-api-v1 24.1.16 12f409e25d
+	   |-- fabric-particles-v1 5.0.31 12f409e25d
+	   |-- fabric-permission-api-v1 1.0.11 fcdff87f5d
+	   |-- fabric-recipe-api-v1 10.0.15 12f409e25d
+	   |-- fabric-registry-sync-v0 8.0.8 12f409e25d
+	   |-- fabric-renderer-api-v1 17.0.22 79385d0b5d
+	   |-- fabric-renderer-indigo 9.1.30 b9d63e335d
+	   |-- fabric-rendering-fluids-v1 6.0.9 3434d6d95d
+	   |-- fabric-rendering-v1 27.3.4 12f409e25d
+	   |-- fabric-resource-conditions-api-v1 6.2.3 fd3b1d565d
+	   |-- fabric-resource-loader-v0 3.3.30 4fc5413f5d
+	   |-- fabric-resource-loader-v1 3.1.3 67333dbc5d
+	   |-- fabric-screen-api-v1 5.2.7 12f409e25d
+	   |-- fabric-serialization-api-v1 2.0.10 bb0d41e65d
+	   |-- fabric-sound-api-v1 2.0.9 3434d6d95d
+	   |-- fabric-tag-api-v1 2.1.14 fcdff87f5d
+	   |-- fabric-transfer-api-v1 8.0.30 c8357e785d
+	   \-- fabric-transitive-access-wideners-v1 8.1.19 e2f63d3e5d
+	- fabric-language-kotlin 1.14.4 kotlin.2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-reflect 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk7 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk8 2.5.0
+	   |-- org_jetbrains_kotlinx_atomicfu-jvm 0.33.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-core-jvm 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-jdk8 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-datetime-jvm 0.8.0
+	   |-- org_jetbrains_kotlinx_kotlinx-io-bytestring-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-io-core-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-cbor-jvm 1.13.0
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-core-jvm 1.13.0
+	   \-- org_jetbrains_kotlinx_kotlinx-serialization-json-jvm 1.13.0
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- fabrishot 1.19.0
+	- fallingtree 25
+	- farmersdelight 26.3-3.6.31 refabricated
+	- ferritecore 9.0.0
+	- forgeconfigapiport 26.3.1
+	   |-- com_electronwill_night-config_core 3.8.4
+	   \-- com_electronwill_night-config_toml 3.8.4
+	- held-item-info 1.9.3
+	- hotwire **.**.**.**-beta.4 mc26.1-26.4
+	   \-- hotwire-core **.**.**.**-beta.4
+	- immediatelyfast 1.17.1 26.3
+	- infinity_item_editor_re 26.3-1.5.0-B-F
+	- inventoryprofilesnext 2.3.8
+	- iris 1.11.7 mc26.3
+	   |-- io_github_douira_glsl-transformer 3.0.0-pre3
+	   |-- org_anarres_jcpp 1.4.14
+	   \-- org_antlr_antlr4-runtime 4.13.1
+	- jade 26.3.5 fabric
+	- java 25
+	- journeymap 26.3-6.0.12
+	   |-- ar_com_hjg_pngj 2.1.0
+	   |-- commonnetworking 26.3-1.1.1
+	   \-- journeymap-api-fabric 26.3-2.0.0
+	- konkrete 1.11.1
+	- lambdynlights 4.13.1 26.3
+	   |-- lambdynlights_api 4.13.1 26.3
+	   |    |-- yumi_commons_collections 2.0.0
+	   |    |-- yumi_commons_core 2.0.0
+	   |    \-- yumi_commons_event 2.0.0
+	   |-- pride 1.8.0 26.3
+	   |-- spruceui 12.0.0 26.3
+	   \-- yumi_mc_core 1.1.3 26.2
+	        |-- yumi_commons_collections 2.0.0
+	        |-- yumi_commons_core 2.0.0
+	        \-- yumi_commons_event 2.0.0
+	- languagereload 1.7.8 26.3
+	- libipn 6.9.0
+	- lithium 0.26.6 mc26.3
+	- mapfrontiers 3.0.0-beta.14
+	- minecraft 26.3
+	- modernfix 5.27.21-build.1
+	- modmenu 21.0.3
+	- mousetweaks 2.31
+	- nmc 3.3
+	- no-resource-pack-warnings 1.5.0
+	- ok_zoomer 19.0.0-beta.3
+	   |-- wrench_wrapper 0.9.3
+	   \-- wrench_wrapper_backend 0.9.3
+	- placeholder-api 3.2.0 26.3
+	- polytone 26.3-6.9.1
+	   |-- codecui 26.3-1.4.7
+	   \-- hollowpoint_nexp 1.2.1
+	- prickle **.**.**.**
+	- punchy 3.2c
+	- punchy_moves 1.1
+	   |-- mixinextras 0.5.5
+	   \-- punchy_expressions 1.0.9
+	- quick-pack 1.5.2
+	- quickskin 5.0.3
+	- resourcify 1.8.8
+	- sculkcompass 1.0 26.3
+	- shulkerboxtooltip 5.4.3 26.3
+	- smoothscroll 3.0.2
+	- smoothswapping 0.9.11
+	- sodium 0.9.2 mc26.3
+	- sodium-extra 0.9.4 mc26.3
+	   \-- me_flashyreese_mods_greenlight-api 0.1.0 mc26.3
+	- steamcraft 1.0.0 26.3
+	- tooltipscroll 1.6.0 26.3
+	   \-- lilylib 4.1.2 26.3
+	- viafabricplus 5.1.4
+	   |-- com_seedfinding_mc_biome 1.171.1
+	   |-- com_seedfinding_mc_core 1.210.0
+	   |-- com_seedfinding_mc_math 1.171.0
+	   |-- com_seedfinding_mc_noise 1.171.1
+	   |-- com_seedfinding_mc_seed 1.171.2
+	   |-- com_viaversion_viaaprilfools-common 4.2.4
+	   |-- com_viaversion_viabackwards-common 5.12.3
+	   |-- com_viaversion_viaversion-common 5.12.3
+	   |-- de_florianreuth_classic4j 2.3.1
+	   |-- net_lenni0451_commons_unchecked 1.9.2
+	   |-- net_lenni0451_reflect 1.6.4
+	   |-- net_raphimc_vialegacy 3.1.1-SNAPSHOT
+	   \-- viafabricplus-api 5.1.4
+	- voicechat 2.6.27 26.3
+	   \-- voicechat_api 2.6.27
+	- voxy 0.2.20-beta
+	   |-- org_apache_commons_commons-pool2 2.12.0
+	   |-- org_lwjgl_lwjgl-lmdb 3.4.1
+	   |-- org_lwjgl_lwjgl-lmdb_natives-linux 3.4.1
+	   |-- org_lwjgl_lwjgl-lmdb_natives-windows 3.4.1
+	   |-- org_lwjgl_lwjgl-zstd 3.4.1
+	   |-- org_lwjgl_lwjgl-zstd_natives-linux 3.4.1
+	   |-- org_lwjgl_lwjgl-zstd_natives-windows 3.4.1
+	   |-- org_lz4_lz4-java 1.8.0
+	   |-- org_rocksdb_rocksdbjni 10.2.1
+	   |-- org_tukaani_xz 1.10
+	   \-- redis_clients_jedis 5.1.0
+	- wanderingtraveler_monolith 2.0.0
+	   |-- wanderingtraveler 2.0.0
+	   \-- wanderingtraveler_monolith_shared 2.0.0
+	- weatherglass 0.6.2 26.3-fabric
+	- yet_another_config_lib_v3 3.9.12 26.3-fabric
+	   |-- com_twelvemonkeys_common_common-image 3.12.0
+	   |-- com_twelvemonkeys_common_common-io 3.12.0
+	   |-- com_twelvemonkeys_common_common-lang 3.12.0
+	   |-- com_twelvemonkeys_imageio_imageio-core 3.12.0
+	   |-- com_twelvemonkeys_imageio_imageio-metadata 3.12.0
+	   |-- com_twelvemonkeys_imageio_imageio-webp 3.12.0
+	   |-- org_quiltmc_parsers_gson 0.2.1
+	   \-- org_quiltmc_parsers_json 0.2.1
+[12:26:02] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/C:/Users/********/AppData/Roaming/PrismLauncher/libraries/net/fabricmc/sponge-mixin/0.17.5 mixin.0.8.7/sponge-mixin-0.17.5 mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[12:26:03] [main/WARN]: Reference map 'carryon.refmap.json' for carryon.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:26:03] [main/WARN]: Reference map 'clumps.refmap.json' for clumps.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:26:03] [main/WARN]: Reference map 'entityculling.refmap.mixins.json' for entityculling.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:26:03] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
+[12:26:03] [main/WARN]: Reference map 'iris-fabric.refmap.json' for mixins.iris.fabric.json could not be read. If this is a development environment you can ignore this message
+[12:26:03] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
+[12:26:03] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.bettermipmaps.json could not be read. If this is a development environment you can ignore this message
+[12:26:03] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
+[12:26:03] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.fixes.maxfpscrash.json could not be read. If this is a development environment you can ignore this message
+[12:26:04] [main/INFO]: Loaded configuration file for Lithium: 170 options available, 1 override(s) found.
+[12:26:04] [main/INFO]: Loaded configuration file for ModernFix 5.27.21-build.1: 67 options available, 0 override(s) found
+[12:26:04] [main/INFO]: Applying Nashorn fix
+[12:26:04] [main/INFO]: Configuring Minecraft's max.bg.threads option with 1 threads
+[12:26:04] [main/WARN]: Reference map 'modernfix.refmap.json' for modernfix-fabric.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:26:04] [main/WARN]: Reference map 'modernfix.refmap.json' for modernfix-common.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:26:04] [main/WARN]: Reference map 'quick_pack.refmap.json' for quick-pack.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:26:04] [main/INFO]: Loaded configuration file for Sodium: 37 options available, 1 override(s) found
+[12:26:04] [main/INFO]: Loaded configuration file for Sodium Extra: 26 options available, 0 override(s) found
+[12:26:04] [main/WARN]: Reference map 'yet_another_config_lib_v3.refmap.json' for yacl.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:26:04] [main/WARN]: Reference map 'yet_another_config_lib_v3.refmap.json' for yacl-fabric.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:26:04] [main/WARN]: Error loading class: mezz/jei/fabric/platform/RenderHelper (java.lang.ClassNotFoundException: mezz/jei/fabric/platform/RenderHelper)
+[12:26:04] [main/WARN]: @Mixin target mezz.jei.fabric.platform.RenderHelper was not found appleskin.jei.mixins.json:JEIRenderHelperMixin from mod appleskin
+[12:26:05] [main/WARN]: Error loading class: com/corosus/watut/client/screen/RenderHelper (java.lang.ClassNotFoundException: com/corosus/watut/client/screen/RenderHelper)
+[12:26:06] [main/WARN]: Error loading class: dev/zelo/renderscale/RenderScale (java.lang.ClassNotFoundException: dev/zelo/renderscale/RenderScale)
+[12:26:06] [main/WARN]: Error loading class: net/minecraft/client/renderer/ItemModelShaper (java.lang.ClassNotFoundException: net/minecraft/client/renderer/ItemModelShaper)
+[12:26:06] [main/WARN]: Error loading class: org/polyfrost/oneconfig/api/event/v1/EventManager (java.lang.ClassNotFoundException: org/polyfrost/oneconfig/api/event/v1/EventManager)
+[12:26:06] [main/WARN]: Error loading class: net/fabricmc/fabric/impl/resource/v1/DataResourceLoaderImpl (java.lang.ClassNotFoundException: net/fabricmc/fabric/impl/resource/v1/DataResourceLoaderImpl)
+[12:26:06] [main/WARN]: Error loading class: net/fabricmc/fabric/impl/resource/loader/ModResourcePackUtil (java.lang.ClassNotFoundException: net/fabricmc/fabric/impl/resource/loader/ModResourcePackUtil)
+[12:26:06] [main/WARN]: Error loading class: net/fabricmc/fabric/impl/resource/v1/ResourceLoaderImpl (java.lang.ClassNotFoundException: net/fabricmc/fabric/impl/resource/v1/ResourceLoaderImpl)
+[12:26:06] [main/WARN]: Error loading class: net/fabricmc/fabric/impl/client/keybinding/KeyBindingRegistryImpl (java.lang.ClassNotFoundException: net/fabricmc/fabric/impl/client/keybinding/KeyBindingRegistryImpl)
+[12:26:06] [main/WARN]: Error loading class: net/fabricmc/fabric/impl/client/rendering/LayeredDrawerWrapperImpl (java.lang.ClassNotFoundException: net/fabricmc/fabric/impl/client/rendering/LayeredDrawerWrapperImpl)
+[12:26:06] [main/WARN]: Error loading class: net/fabricmc/fabric/impl/client/rendering/SpecialGuiElementRegistryImpl (java.lang.ClassNotFoundException: net/fabricmc/fabric/impl/client/rendering/SpecialGuiElementRegistryImpl)
+[12:26:06] [main/WARN]: Error loading class: dev/isxander/controlify/virtualmouse/VirtualMouseHandler (java.lang.ClassNotFoundException: dev/isxander/controlify/virtualmouse/VirtualMouseHandler)
+[12:26:06] [main/WARN]: @Mixin target dev.isxander.controlify.virtualmouse.VirtualMouseHandler was not found mixins.ipnext.json:MixinVirtualMouseHandler from mod inventoryprofilesnext
+[12:26:07] [main/INFO]: Force-disabling mixin 'alloc.chunk_random.LevelMixin' as rule 'mixin.alloc.chunk_random' (added by mods [async]) disables it and children
+[12:26:07] [main/INFO]: Force-disabling mixin 'alloc.chunk_random.ServerLevelMixin' as rule 'mixin.alloc.chunk_random' (added by mods [async]) disables it and children
+[12:26:07] [main/WARN]: Error loading class: fuzs/swordblockingmechanics/common/handler/SwordBlockingHandler (java.lang.ClassNotFoundException: fuzs/swordblockingmechanics/common/handler/SwordBlockingHandler)
+[12:26:07] [main/WARN]: Error loading class: fuzs/swordblockingmechanics/common/client/handler/FirstPersonRenderingHandler (java.lang.ClassNotFoundException: fuzs/swordblockingmechanics/common/client/handler/FirstPersonRenderingHandler)
+[12:26:07] [main/WARN]: Error loading class: net/bettercombat/logic/WeaponRegistry (java.lang.ClassNotFoundException: net/bettercombat/logic/WeaponRegistry)
+[12:26:07] [main/WARN]: Error loading class: dev/tr7zw/notenoughanimations/logic/PlayerTransformer (java.lang.ClassNotFoundException: dev/tr7zw/notenoughanimations/logic/PlayerTransformer)
+[12:26:07] [main/WARN]: Error loading class: com/tiviacz/travelersbackpack/client/renderer/BackpackLayer (java.lang.ClassNotFoundException: com/tiviacz/travelersbackpack/client/renderer/BackpackLayer)
+[12:26:07] [main/WARN]: Error loading class: strm/touchnmotion/TouchNMotionHook (java.lang.ClassNotFoundException: strm/touchnmotion/TouchNMotionHook)
+[12:26:07] [main/WARN]: Error loading class: strm/touchnmotion/TouchNMotionHook$Drawn (java.lang.ClassNotFoundException: strm/touchnmotion/TouchNMotionHook$Drawn)
+[12:26:07] [main/WARN]: Error loading class: org/tastytrash/spatialGUI/util/CameraUtil (java.lang.ClassNotFoundException: org/tastytrash/spatialGUI/util/CameraUtil)
+[12:26:07] [main/WARN]: Error loading class: org/tastytrash/spatialGUI/render/InventoryRenderer (java.lang.ClassNotFoundException: org/tastytrash/spatialGUI/render/InventoryRenderer)
+[12:26:07] [main/WARN]: Error loading class: org/tastytrash/spatialGUI/render/WorldScreenRenderer (java.lang.ClassNotFoundException: org/tastytrash/spatialGUI/render/WorldScreenRenderer)
+[12:26:07] [main/WARN]: Error loading class: org/tastytrash/spatialGUI/util/RenderUtil (java.lang.ClassNotFoundException: org/tastytrash/spatialGUI/util/RenderUtil)
+[12:26:07] [main/WARN]: Error loading class: traben/entity_texture_features/features/player/ETFPlayerTexture (java.lang.ClassNotFoundException: traben/entity_texture_features/features/player/ETFPlayerTexture)
+[12:26:07] [main/WARN]: Error loading class: diy/y2k/five/thermite/Thermite (java.lang.ClassNotFoundException: diy/y2k/five/thermite/Thermite)
+[12:26:07] [main/WARN]: Error loading class: diy/y2k/five/ward/Ward (java.lang.ClassNotFoundException: diy/y2k/five/ward/Ward)
+[12:26:07] [main/WARN]: Error loading class: diy/y2k/five/buzz/Buzz (java.lang.ClassNotFoundException: diy/y2k/five/buzz/Buzz)
+[12:26:07] [main/WARN]: Error loading class: com/tom/cpm/shared/definition/ModelDefinitionLoader (java.lang.ClassNotFoundException: com/tom/cpm/shared/definition/ModelDefinitionLoader)
+[12:26:07] [main/WARN]: Error loading class: com/tom/cpm/client/ClientBase (java.lang.ClassNotFoundException: com/tom/cpm/client/ClientBase)
+[12:26:07] [main/WARN]: Error loading class: com/tom/cpm/client/CPMOrderedSubmitNodeCollector (java.lang.ClassNotFoundException: com/tom/cpm/client/CPMOrderedSubmitNodeCollector)
+[12:26:07] [main/WARN]: Error loading class: com/xtracr/realcamera/renderer/BuiltIterableBuffer (java.lang.ClassNotFoundException: com/xtracr/realcamera/renderer/BuiltIterableBuffer)
+[12:26:07] [main/WARN]: Error loading class: com/xtracr/realcamera/util/BuiltIterableBuffer (java.lang.ClassNotFoundException: com/xtracr/realcamera/util/BuiltIterableBuffer)
+[12:26:07] [main/WARN]: Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[12:26:08] [main/WARN]: Error loading class: org/anti_ad/mc/ipnext/event/AutoRefillHandler$ItemSlotMonitor (java.lang.ClassNotFoundException: org/anti_ad/mc/ipnext/event/AutoRefillHandler$ItemSlotMonitor)
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by dev.moon.hotwire.jvm.JvmAccess (file:/C:/Users/********/AppData/Roaming/PrismLauncher/instances/26.3%20��%20���%20������%20�����%202/minecraft/.fabric/processedMods/hotwire-core-0.9.7.6-beta.4-44d1d027728be2a7.jar)
+WARNING: Please consider reporting this to the maintainers of class dev.moon.hotwire.jvm.JvmAccess
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[12:26:09] [main/INFO]: Searching for graphics cards...
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.lwjgl.system.Library$$Lambda/0x000000008a32e210 in an unnamed module (file:/C:/Users/********/AppData/Roaming/PrismLauncher/libraries/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+[12:26:10] [main/INFO]: Found graphics adapter: AdapterInfo{vendor=INTEL, description='Intel(R) UHD Graphics 630', adapterType=0x00002323, openglIcdFilePath='C:\Windows\System32\DriverStore\FileRepository\iigd_dch.inf_amd64_518f2921ba495409\ig9icd64.dll', openglIcdVersion=26.20.100.7642}
+[12:26:10] [main/INFO]: Found graphics adapter: AdapterInfo{vendor=NVIDIA, description='NVIDIA GeForce GTX 1650', adapterType=0x0000231B, openglIcdFilePath='C:\Windows\System32\DriverStore\FileRepository\nvlei.inf_amd64_c97feb0d5c05899a\nvoglv64.dll', openglIcdVersion=32.0.16.2114}
+[12:26:10] [main/WARN]: Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NVIDIA_THREADED_OPTIMIZATIONS_BROKEN]
+[12:26:10] [main/WARN]: This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[12:26:10] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[12:26:19] [Via-Mappingloader-1/INFO]: Loading block connection mappings ...
+[12:26:19] [main/INFO]: ModernFix reached bootstrap stage (20.09 s after launch)
+[12:26:21] [Worker-Main-1/INFO]: Loading translations...
+[12:26:21] [Worker-Main-1/INFO]: Registering protocols...
+[12:26:23] [main/WARN]: Method overwrite conflict for getTemperature in modernfix-common.mixins.json:perf.remove_biome_temperature_cache.BiomeMixin from mod modernfix, previously written by net.caffeinemc.mods.lithium.mixin.world.temperature_cache.BiomeMixin. Skipping method.
+[12:26:27] [Worker-Main-1/INFO]: ViaVersion detected lowest supported version by the proxy: c0.0.15a-1 (0)
+[12:26:27] [Worker-Main-1/INFO]: Highest supported version by the proxy: 26.3 (777)
+[12:26:27] [Worker-Main-1/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[12:26:28] [Via Async Scheduler 0/INFO]: Finished mapping loading, shutting down loader executor.
+[12:26:35] [Datafixer Bootstrap #0/INFO]: 307 Datafixer optimizations took 19221 milliseconds
+[12:26:36] [main/INFO]: Vanilla bootstrap took 17105 milliseconds
+[12:26:37] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[12:26:37] [Render thread/INFO]: Setting user: Nondiat
+[12:26:38] [Render thread/INFO]: Initializing Async...
+[12:26:38] [Render thread/INFO]: Initializing Async Config...
+[12:26:38] [Render thread/INFO]: Configuration saved.
+[12:26:38] [Render thread/INFO]: Configuration loaded.
+[12:26:38] [Render thread/INFO]: Async Initialized Successfully!
+[12:26:44] [Render thread/INFO]: Enabled 89 bug fixes: [MC-577, MC-4490, MC-7569, MC-8187, MC-30391, MC-35361, MC-46737, MC-46766, MC-57057, MC-79545, MC-80859, MC-82263, MC-84661, MC-88371, MC-89146, MC-90683, MC-93018, MC-93384, MC-94054, MC-100991, MC-105068, MC-115092, MC-116379, MC-118740, MC-119754, MC-121706, MC-121903, MC-122627, MC-123450, MC-127970, MC-131562, MC-132878, MC-133218, MC-134110, MC-136249, MC-139041, MC-143474, MC-147659, MC-153010, MC-155509, MC-158900, MC-159163, MC-160095, MC-165306, MC-165381, MC-168573, MC-170462, MC-176559, MC-176806, MC-177381, MC-179072, MC-183990, MC-187100, MC-188359, MC-197260, MC-200418, MC-201374, MC-202637, MC-206922, MC-210318, MC-211561, MC-215530, MC-215531, MC-217716, MC-221257, MC-223153, MC-224729, MC-226961, MC-227337, MC-231097, MC-231743, MC-232869, MC-237493, MC-242809, MC-245394, MC-251068, MC-263999, MC-264285, MC-264979, MC-267125, MC-267376, MC-268420, MC-268617, MC-271899, MC-272431, MC-280220, MC-297837, MC-298225, MC-298558]
+[12:26:44] [Render thread/INFO]: Successfully Debugify'd your game!
+[12:26:44] [Render thread/INFO]: Loaded config farmersdelight-common.json
+[12:26:44] [Render thread/INFO]: Loaded config farmersdelight-client.json
+[12:26:46] [Render thread/INFO]: Initializing ServerSide Packet Registries
+[12:26:46] [Render thread/INFO]: [KONKRETE] Loading v1.11.1 in client-side mode on FABRIC!
+[12:26:46] [Render thread/INFO]: [KONKRETE] Server-side modules initialized and ready to use!
+[12:26:47] [Render thread/INFO]: Fabric onInitialize done
+[12:26:47] [Render thread/INFO]: [ShulkerBoxTooltip] Could not find configuration file, creating default file
+[12:26:47] [Render thread/INFO]: SteamCraft (Spacewar P2P Multiplayer) initialized!
+[12:26:47] [Render thread/INFO]: [voicechat] Compatibility version 20
+[12:26:47] [Render thread/INFO]: [voicechat] Loading plugins
+[12:26:47] [Render thread/INFO]: [voicechat] Loaded 0 plugin(s)
+[12:26:47] [Render thread/INFO]: [voicechat] Initializing plugins
+[12:26:47] [Render thread/INFO]: [voicechat] Initialized 0 plugin(s)
+[12:26:47] [Render thread/INFO]: [voicechat] Successfully registered ViaVersion mappings
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as RocksDB for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as Redis for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as ReadonlyCachingLayer for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config2 as AutoFragmentationAdaptor for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as FragmentationAdaptor for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered ConditionalStorageBackendConfig as ConditionalConfig for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as CompressionAdaptor for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered BasicPathInsertionConfig as BasicPathConfig for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as LMDB for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as Memory for config type StorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as Serializer for config type SectionStorageConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as ZSTD for config type CompressorConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered Config as LZ4 for config type CompressorConfig
+[12:26:47] [Render thread/INFO]: [me.cx.vy.cn.cg.Serialization]: Registered 13 config types
+[12:26:47] [Render thread/INFO]: Registering S2C receiver with id architectury:spawn_entity_packet
+[12:26:48] [Render thread/INFO]: Loaded custom block configs: []
+[12:26:48] [Render thread/INFO]: [BetterF3] Loading...
+[12:26:48] [Render thread/INFO]: [BetterF3] All done!
+[12:26:49] [Render thread/INFO]: Reading...
+[12:26:49] [Render thread/INFO]: Read config data from 'C:\Users\********\AppData\Roaming\PrismLauncher\instances\26.3 На все случаи жизни 2\minecraft\config\chatpatches.json'!
+[12:26:49] [Render thread/INFO]: [Config.deserialize] Took 0.019 seconds
+[12:26:49] [Render thread/INFO]: Finished Chat Patches setup!
+[12:26:49] [Render thread/INFO]: [EaseGUI] Initializing EaseGUI...
+[12:26:49] [Render thread/INFO]: [EaseGUI] Config successfully loaded from disk.
+[12:26:50] [Render thread/INFO]: [Indigo] Different rendering plugin detected; not applying Indigo.
+[12:26:50] [Render thread/INFO]: [Hotwire] **.**.**.**-beta.4 mc26.1-26.4 loaded; H or /hotwire opens it, and its Report button writes what went wrong to hotwire/reports
+[12:26:50] [Render thread/INFO]: Fabric onInitializeClient done
+[12:26:52] [Render thread/INFO]: Checking mod updates...
+[12:26:52] [Render thread/INFO]: [STDOUT]: [Mouse Tweaks] Main.initialize()
+[12:26:52] [Render thread/INFO]: [STDOUT]: [Mouse Tweaks] Initialized.
+[12:26:54] [Download-1/INFO]: Update available for 'viafabricplus@5.1.4', (-> 5.1.5)
+[12:26:54] [Download-1/INFO]: Update available for 'sodium@0.9.2 mc26.3', (-> mc26.3-0.9.4-fabric)
+[12:26:54] [Download-1/INFO]: Update available for 'sodium-extra@0.9.4 mc26.3', (-> mc26.3-0.9.7 fabric)
+[12:26:54] [Download-1/INFO]: Update available for 'iris@1.11.7 mc26.3', (-> 1.12.3 26.3-fabric)
+[12:26:54] [Download-1/INFO]: Update available for 'modernfix@5.27.21-build.1', (-> 5.27.21-build.2)
+[12:26:54] [Render thread/INFO]: true, Windows 11, 
+[12:26:54] [Render thread/INFO]: Initializing SteamCraft Client...
+[12:26:54] [Render thread/INFO]: Instancing error handler class dev.isxander.debugify.error.DebugifyErrorHandler
+[12:26:54] [Render thread/INFO]: Instancing error handler class dev.moon.hotwire.fabric.LostHooks
+[12:26:54] [Render thread/ERROR]: Mixin apply for mod sculkcompass failed sculkcompass.mixins.json:GameRendererMixin from mod sculkcompass -> net.minecraft.client.renderer.GameRenderer: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException Critical injection failure: @Inject annotation on sculkcompass$applySuperFocusFov could not find any targets matching 'getFov' in net/minecraft/client/renderer/GameRenderer. No refMap loaded. [INJECT_PREPARE Applicator Phase -> sculkcompass.mixins.json:GameRendererMixin from mod sculkcompass -> Prepare Injections -> handler$fjm000$sculkcompass$applySuperFocusFov(Lnet/minecraft/client/Camera;FZLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V -> Parse ->  -> Validate Targets]
+org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException: Critical injection failure: @Inject annotation on sculkcompass$applySuperFocusFov could not find any targets matching 'getFov' in net/minecraft/client/renderer/GameRenderer. No refMap loaded. [INJECT_PREPARE Applicator Phase -> sculkcompass.mixins.json:GameRendererMixin from mod sculkcompass -> Prepare Injections -> handler$fjm000$sculkcompass$applySuperFocusFov(Lnet/minecraft/client/Camera;FZLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V -> Parse ->  -> Validate Targets]
+	at org.spongepowered.asm.mixin.injection.selectors.TargetSelectors.validate(TargetSelectors.java:423)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.readAnnotation(InjectionInfo.java:364)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:340)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:331)
+	at org.spongepowered.asm.mixin.injection.struct.CallbackInjectionInfo.<init>(CallbackInjectionInfo.java:48)
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(Unknown Source)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Unknown Source)
+	at java.base/java.lang.reflect.Constructor.newInstance(Unknown Source)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo$InjectorEntry.create(InjectionInfo.java:196)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.parse(InjectionInfo.java:659)
+	at org.spongepowered.asm.mixin.transformer.MixinTargetContext.prepareInjections(MixinTargetContext.java:1391)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.prepareInjections(MixinApplicatorStandard.java:811)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.lambda$runApplicatorPass$1(MixinApplicatorStandard.java:303)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.processMixins(MixinApplicatorStandard.java:381)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.runApplicatorPass(MixinApplicatorStandard.java:300)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.apply(MixinApplicatorStandard.java:240)
+	at org.spongepowered.asm.mixin.transformer.TargetClassContext.apply(TargetClassContext.java:437)
+	at org.spongepowered.asm.mixin.transformer.TargetClassContext.applyMixins(TargetClassContext.java:418)
+	at org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:351)
+	at org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClass(MixinTransformer.java:237)
+	at org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClassBytes(MixinTransformer.java:202)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.getPostMixinClassByteArray(KnotClassDelegate.java:436)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.tryLoadClass(KnotClassDelegate.java:337)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.loadClass(KnotClassDelegate.java:232)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassLoader.loadClass(KnotClassLoader.java:119)
+	at java.base/java.lang.ClassLoader.loadClass(Unknown Source)
+	at java.base/java.lang.Class.getDeclaredFields0(Native Method)
+	at java.base/java.lang.Class.privateGetDeclaredFields(Unknown Source)
+	at java.base/java.lang.Class.getField0(Unknown Source)
+	at java.base/java.lang.Class.getField(Unknown Source)
+	at knot//com.steamcraft.steam.SteamManager.ensureSteamAppIdFile(SteamManager.java:72)
+	at knot//com.steamcraft.steam.SteamManager.init(SteamManager.java:42)
+	at knot//com.steamcraft.client.SteamCraftClient.onInitializeClient(SteamCraftClient.java:20)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.invokeEntrypoints(FabricLoaderImpl.java:414)
+	at net.fabricmc.loader.impl.game.minecraft.Hooks.startClient(Hooks.java:53)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:469)
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115)
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129)
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70)
+[12:26:54] [Render thread/INFO]: Loading Steamworks native libraries...
+[12:26:54] [Render thread/INFO]: Steam native library loaded successfully: C:\Users\********\AppData\Roaming\PrismLauncher\instances\26.3 На все случаи жизни 2\minecraft\steamworks-natives\steam_api64.dll
+[12:26:55] [Render thread/INFO]: Steam native library loaded successfully: C:\Users\********\AppData\Roaming\PrismLauncher\instances\26.3 На все случаи жизни 2\minecraft\steamworks-natives\steamworks4j64.dll
+Setting breakpad minidump AppID = 480
+SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561198693372797 [API loaded no]
+[12:26:55] [Render thread/INFO]: Steamworks initialized successfully with AppID 480 (Spacewar)!
+[12:26:55] [Render thread/INFO]: [STDOUT]: [TRender] Initializing Client...
+[12:26:55] [Render thread/INFO]: [voicechat] Initializing Opus
+[12:26:55] [Render thread/INFO]: [voicechat] Successfully initialized Opus
+[12:26:55] [Render thread/INFO]: [voicechat] Initializing RNNoise
+[12:26:55] [Render thread/INFO]: [voicechat] Successfully initialized RNNoise
+[12:26:55] [Render thread/INFO]: [voicechat] Initializing Speex
+[12:26:55] [Render thread/INFO]: [voicechat] Successfully initialized Speex
+[12:26:55] [Render thread/INFO]: [voicechat] Initializing LAME
+[12:26:55] [Render thread/INFO]: [voicechat] Successfully initialized LAME
+[12:26:55] [Render thread/INFO]: [voicechat] Using Cloth Config GUI
+[12:26:55] [Render thread/INFO]: Wandering Traveler starting on Fabric
+[12:26:55] [Render thread/INFO]: Deserializing YACLConfig from 'C:\Users\********\AppData\Roaming\PrismLauncher\instances\26.3 На все случаи жизни 2\minecraft\config\yacl.json5'
+[12:26:55] [Render thread/INFO]: Initializing mods (entrypoint yumi:init)...
+[12:26:55] [Render thread/INFO]: [LambDynLights] Initializing LambDynamicLights...
+[12:26:55] [Render thread/INFO]: [LambDynLights] Configuration loaded.
+[12:26:56] [quickskin-client-io-3/INFO]: Mojang skin of 'Nondiat' fetched in 2041 ms (name 1041 ms, profile 427 ms, image 572 ms)
+[12:26:56] [Render thread/INFO]: Backend library: LWJGL version 3.4.3-snapshot
+[12:26:56] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[12:26:56] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.3
+[12:26:56] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[12:26:56] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14-62f10da
+[12:26:57] [ForkJoinPool.commonPool-worker-1/WARN]: [Iris Update Check] This version doesn't have an update index, skipping.
+[12:26:57] [Render thread/INFO]: Modifying process environment to apply workarounds for the NVIDIA graphics driver...
+[12:26:57] [Render thread/INFO]: Modifying process environment to apply workarounds for the NVIDIA graphics driver...
+[12:26:57] [Render thread/INFO]: Debug functionality is disabled.
+[12:26:57] [Render thread/INFO]: ARB_direct_state_access detected, enabling DSA.
+[12:26:58] [Render thread/INFO]: Profile: Custom ( 14 options changed by user)
+[12:26:58] [Render thread/INFO]: Using shaderpack: Sculk-Echo-26.3.zip
+[12:26:58] [Render thread/INFO]: Initializing ImmediatelyFast 1.17.1 26.3 on NVIDIA GeForce GTX 1650/PCIe/SSE2 (NVIDIA Corporation) with OpenGL 3.3.0 NVIDIA 621.14
+[12:26:58] [Render thread/INFO]: Using graphics backend OpenGL, using drivers: 3.3.0 NVIDIA 621.14
+[12:26:58] [Render thread/INFO]: Using graphics device: NVIDIA GeForce GTX 1650/PCIe/SSE2 (NVIDIA Corporation)
+[12:26:58] [Render thread/INFO]: Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[12:26:58] [Render thread/INFO]: Modifying process environment to apply workarounds for the NVIDIA graphics driver...
+[12:26:58] [Render thread/INFO]: Created window using SDL video driver: windows
+[12:26:58] [Render thread/INFO]: Found non-pack entry 'C:\Users\********\AppData\Roaming\PrismLauncher\instances\26.3 На все случаи жизни 2\minecraft\resourcepacks\.index', ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@6748f90, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Non [a-z0-9_.-] character in namespace .DS_Store in pack Enchantment Outlines.zip@7692d5b5, ignoring
+[12:26:58] [Render thread/WARN]: Error reading pack metadata, attempting fallback type
+com.google.gson.JsonParseException: Pack declares support for version newer than 64, but is missing mandatory fields min_format and max_format
+	at knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)
+	at knot//net.minecraft.server.packs.resources.ResourceMetadata$2.getSection(ResourceMetadata.java:40)
+	at knot//net.minecraft.server.packs.AbstractPackMetadataResources.getMetadataSection(AbstractPackMetadataResources.java:26)
+	at knot//net.minecraft.server.packs.repository.Pack.readPackMetadata(Pack.java:58)
+	at knot//net.minecraft.server.packs.repository.Pack.readMetaAndCreate(Pack.java:43)
+	at knot//net.minecraft.server.packs.repository.FolderRepositorySource.lambda$loadPacks$0(FolderRepositorySource.java:63)
+	at knot//net.minecraft.server.packs.repository.FolderRepositorySource.discoverPacks(FolderRepositorySource.java:94)
+	at knot//net.minecraft.server.packs.repository.FolderRepositorySource.loadPacks(FolderRepositorySource.java:59)
+	at knot//net.minecraft.server.packs.repository.PackRepository.discoverAvailable(PackRepository.java:43)
+	at knot//net.minecraft.server.packs.repository.PackRepository.reload(PackRepository.java:36)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:605)
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115)
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129)
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70)
+[12:26:59] [Render thread/INFO]: Instancing error handler class dev.isxander.debugify.error.DebugifyErrorHandler
+[12:26:59] [Render thread/INFO]: Instancing error handler class dev.moon.hotwire.fabric.LostHooks
+[12:26:59] [Render thread/ERROR]: Mixin apply for mod sculkcompass failed sculkcompass.mixins.json:GameRendererMixin from mod sculkcompass -> net.minecraft.client.renderer.GameRenderer: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException Critical injection failure: @Inject annotation on sculkcompass$applySuperFocusFov could not find any targets matching 'getFov' in net/minecraft/client/renderer/GameRenderer. No refMap loaded. [INJECT_PREPARE Applicator Phase -> sculkcompass.mixins.json:GameRendererMixin from mod sculkcompass -> Prepare Injections -> handler$fjm000$sculkcompass$applySuperFocusFov(Lnet/minecraft/client/Camera;FZLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V -> Parse ->  -> Validate Targets]
+org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException: Critical injection failure: @Inject annotation on sculkcompass$applySuperFocusFov could not find any targets matching 'getFov' in net/minecraft/client/renderer/GameRenderer. No refMap loaded. [INJECT_PREPARE Applicator Phase -> sculkcompass.mixins.json:GameRendererMixin from mod sculkcompass -> Prepare Injections -> handler$fjm000$sculkcompass$applySuperFocusFov(Lnet/minecraft/client/Camera;FZLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V -> Parse ->  -> Validate Targets]
+	at org.spongepowered.asm.mixin.injection.selectors.TargetSelectors.validate(TargetSelectors.java:423)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.readAnnotation(InjectionInfo.java:364)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:340)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:331)
+	at org.spongepowered.asm.mixin.injection.struct.CallbackInjectionInfo.<init>(CallbackInjectionInfo.java:48)
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(Unknown Source)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Unknown Source)
+	at java.base/java.lang.reflect.Constructor.newInstance(Unknown Source)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo$InjectorEntry.create(InjectionInfo.java:196)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.parse(InjectionInfo.java:659)
+	at org.spongepowered.asm.mixin.transformer.MixinTargetContext.prepareInjections(MixinTargetContext.java:1391)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.prepareInjections(MixinApplicatorStandard.java:811)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.lambda$runApplicatorPass$1(MixinApplicatorStandard.java:303)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.processMixins(MixinApplicatorStandard.java:381)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.runApplicatorPass(MixinApplicatorStandard.java:300)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.apply(MixinApplicatorStandard.java:240)
+	at org.spongepowered.asm.mixin.transformer.TargetClassContext.apply(TargetClassContext.java:437)
+	at org.spongepowered.asm.mixin.transformer.TargetClassContext.applyMixins(TargetClassContext.java:418)
+	at org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:351)
+	at org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClass(MixinTransformer.java:237)
+	at org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClassBytes(MixinTransformer.java:202)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.getPostMixinClassByteArray(KnotClassDelegate.java:436)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.tryLoadClass(KnotClassDelegate.java:337)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.loadClass(KnotClassDelegate.java:232)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassLoader.loadClass(KnotClassLoader.java:119)
+	at java.base/java.lang.ClassLoader.loadClass(Unknown Source)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:685)
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115)
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129)
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70)
+[12:27:00] [Render thread/ERROR]: Negative index in crash report handler (13/16)
+---- Minecraft Crash Report ----
+// There are four lights!
+Time: 2026-12-13 12:27:00
+Description: Initializing game
+java.lang.RuntimeException: Mixin transformation of net.minecraft.client.renderer.GameRenderer failed
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.getPostMixinClassByteArray(KnotClassDelegate.java:441)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.tryLoadClass(KnotClassDelegate.java:337)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.loadClass(KnotClassDelegate.java:232)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassLoader.loadClass(KnotClassLoader.java:119)
+	at java.base/java.lang.ClassLoader.loadClass(Unknown Source)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:685)
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115)
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129)
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70)
+Caused by: org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered
+	at org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:380)
+	at org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClass(MixinTransformer.java:237)
+	at org.spongepowered.asm.mixin.transformer.MixinTransformer.transformClassBytes(MixinTransformer.java:202)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.getPostMixinClassByteArray(KnotClassDelegate.java:436)
+	... 12 more
+Caused by: org.spongepowered.asm.mixin.throwables.MixinApplyError: Mixin [sculkcompass.mixins.json:GameRendererMixin from mod sculkcompass] from phase [DEFAULT] in config [sculkcompass.mixins.json] FAILED during APPLY
+	at org.spongepowered.asm.mixin.transformer.MixinProcessor.handleMixinError(MixinProcessor.java:685)
+	at org.spongepowered.asm.mixin.transformer.MixinProcessor.handleMixinApplyError(MixinProcessor.java:636)
+	at org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:367)
+	... 15 more
+Caused by: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException: Critical injection failure: @Inject annotation on sculkcompass$applySuperFocusFov could not find any targets matching 'getFov' in net/minecraft/client/renderer/GameRenderer. No refMap loaded. [INJECT_PREPARE Applicator Phase -> sculkcompass.mixins.json:GameRendererMixin from mod sculkcompass -> Prepare Injections -> handler$fjm000$sculkcompass$applySuperFocusFov(Lnet/minecraft/client/Camera;FZLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V -> Parse ->  -> Validate Targets]
+	at org.spongepowered.asm.mixin.injection.selectors.TargetSelectors.validate(TargetSelectors.java:423)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.readAnnotation(InjectionInfo.java:364)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:340)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:331)
+	at org.spongepowered.asm.mixin.injection.struct.CallbackInjectionInfo.<init>(CallbackInjectionInfo.java:48)
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(Unknown Source)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Unknown Source)
+	at java.base/java.lang.reflect.Constructor.newInstance(Unknown Source)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo$InjectorEntry.create(InjectionInfo.java:196)
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.parse(InjectionInfo.java:659)
+	at org.spongepowered.asm.mixin.transformer.MixinTargetContext.prepareInjections(MixinTargetContext.java:1391)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.prepareInjections(MixinApplicatorStandard.java:811)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.lambda$runApplicatorPass$1(MixinApplicatorStandard.java:303)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.processMixins(MixinApplicatorStandard.java:381)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.runApplicatorPass(MixinApplicatorStandard.java:300)
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.apply(MixinApplicatorStandard.java:240)
+	at org.spongepowered.asm.mixin.transformer.TargetClassContext.apply(TargetClassContext.java:437)
+	at org.spongepowered.asm.mixin.transformer.TargetClassContext.applyMixins(TargetClassContext.java:418)
+	at org.spongepowered.asm.mixin.transformer.MixinProcessor.applyMixins(MixinProcessor.java:351)
+	... 15 more
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+-- Head --
+Thread: Render thread
+Stacktrace:
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.getPostMixinClassByteArray(KnotClassDelegate.java:441)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.tryLoadClass(KnotClassDelegate.java:337)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassDelegate.loadClass(KnotClassDelegate.java:232)
+	at net.fabricmc.loader.impl.launch.knot.KnotClassLoader.loadClass(KnotClassLoader.java:119)
+	at java.base/java.lang.ClassLoader.loadClass(Unknown Source)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:685)
+-- Initialization --
+Details:
+	Modules: 
+		ADVAPI32.dll:����������� ���������� API Windows 32:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		AVRT.dll:����� ���������� ����������� � �������� �������:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		ApplicationTargetedFeatureDatabase.dll:ApplicationTargetedFeatureDatabase:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		CFGMGR32.dll:Configuration Manager DLL:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		COMCTL32.dll:���������� ��������� ���������� �������������� � �������������:6.10 (WinBuild.160101.0800):Microsoft Corporation
+		CRYPT32.dll:API32 ������������:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		CRYPTBASE.dll:Base cryptographic API DLL:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		CRYPTSP.dll:Cryptographic Service Provider API:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		DBGHELP.DLL:Windows Image Helper:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		DEVOBJ.dll:Device Information Set DLL:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		DNSAPI.dll:������������ ���������� API DNS-�������:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		DSPARSE.dll:Active Directory Domain Services API:10.0.26100.1 (WinBuild.160101.0800):Microsoft Corporation
+		DWMAPI.DLL:��������� API ���������� ���� �������� ����� (����������):10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		DWrite.dll:������ Microsoft DirectX Typography:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		DXGI.DLL:DirectX Graphics Infrastructure:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		GDI32.dll:GDI Client DLL:10.0.26100.8328 (WinBuild.160101.0800):Microsoft Corporation
+		GLU32.dll:���������� ����������� OpenGL:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		IMM32.DLL:Multi-User Windows IMM32 API Client DLL:10.0.26100.9278 (WinBuild.160101.0800):Microsoft Corporation
+		IPHLPAPI.DLL:API ���������������� ���������� IP:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		KERNEL32.DLL:���������� ������� Windows NT BASE API:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		KERNELBASE.dll:���������� ������� Windows NT BASE API:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		MMDevApi.dll:MMDevice API:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		MSASN1.dll:ASN.1 Runtime APIs:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		MSCTF.dll:��������� ���������� MSCTF:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		NSI.dll:NSI User-mode interface DLL:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		NTASN1.dll:Microsoft ASN.1 API:10.0.26100.1 (WinBuild.160101.0800):Microsoft Corporation
+		OLEAUT32.dll:OLEAUT32.DLL:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		Oleacc.dll:Active Accessibility Core Component:7.2.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		OpenAL.dll:Main implementation library:1.25.2:
+		POWRPROF.dll:DLL ������ ��������� ������� ���������� ��������:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		PSAPI.DLL:Process Status Helper:10.0.26100.8521 (WinBuild.160101.0800):Microsoft Corporation
+		Pdh.dll:������ ��������� ������ ������������������ Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		RPCRT4.dll:���������� ���������� ������ ��������:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		SDL3.dll:SDL:3, 4, 14, 0:
+		SETUPAPI.dll:Windows Setup API:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		SHCORE.dll:SHCORE:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		SHELL32.dll:����� ���������� �������� Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		Secur32.dll:Security Support Provider Interface:10.0.26100.7705 (WinBuild.160101.0800):Microsoft Corporation
+		SspiCli.dll:Security Support Provider Interface:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		UMPDC.dll:User Mode Power Dependency Coordinator:10.0.26100.8972 (WinBuild.160101.0800):Microsoft Corporation
+		USER32.dll:��������������������� ���������� ������� USER API Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		USERENV.dll:Userenv:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		USP10.dll:Uniscribe Unicode script processor:10.0.26100.1 (WinBuild.160101.0800):Microsoft Corporation
+		VCRUNTIME140.dll:Microsoft� C Runtime Library:14.40.33810.0:Microsoft Corporation
+		VERSION.dll:Version Checking and File Installation Libraries:10.0.26100.1150 (WinBuild.160101.0800):Microsoft Corporation
+		WINMM.dll:MCI API DLL:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		WINSTA.dll:Winstation Library:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		WINTRUST.dll:Microsoft Trust Verification APIs:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		WS2_32.dll:32-��������� ���������� Windows Socket 2.0:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		WinTypes.dll:���������� DLL �������� ����� Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		Wtsapi32.dll:Windows Remote Desktop Session Host Server SDK APIs:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		amsi.dll:Anti-Malware Scan Interface:10.0.26100.7309 (WinBuild.160101.0800):Microsoft Corporation
+		apphelp.dll:���������� ���������� ������������� ����������:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		awt.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		bcrypt.dll:���������� ����������������� ���������� Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		bcryptPrimitives.dll:Windows Cryptographic Primitives Library:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		clbcatq.dll:COM  Configuration Catalog:2001.12.10941.16384 (WinBuild.160101.0800):Microsoft Corporation
+		combase.dll:Microsoft COM ��� Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		cryptnet.dll:Crypto Network Related API:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		dataexchange.dll:Data exchange:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		dbgcore.DLL:Windows Core Debugging Helpers:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		directxdatabasehelper.dll:DirectXDatabaseHelper:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		drvstore.dll:Driver Store API:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		dxcore.dll:DXCore:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		extnet.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		fastprox.dll:WMI Custom Marshaller:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		freetype.dll:Font Rendering Library:2.15.0:The FreeType Project
+		fwpuclnt.dll:API ����������������� ������ FWP/IPsec:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		gameoverlayrenderer64.dll:Steam Game Overlay Renderer:**.**.**.**:Valve Corporation
+		gdi32full.dll:GDI Client DLL:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		hid.dll:���������� ������������ HID:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		imagehlp.dll:Windows NT Image Helper:10.0.26100.4202 (WinBuild.160101.0800):Microsoft Corporation
+		instrument.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		java.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		javaw.exe:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		jemalloc.dll
+		jimage.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		jli.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		jna4099338198891292006.dll:JNA native library:7.0.2:Java(TM) Native Access (JNA)
+		jvm.dll:OpenJDK 64-Bit server VM:**.**.**.**:Eclipse Adoptium
+		kernel.appcore.dll:AppModel API Host:10.0.26100.9278 (WinBuild.160101.0800):Microsoft Corporation
+		liblame4j.dll
+		libopus4j.dll
+		librnnoise4j.dll
+		libspeex4j.dll
+		lwjgl.dll
+		lwjgl_opengl.dll
+		lwjgl_stb.dll
+		lwjgl_vma.dll
+		management.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		management_ext.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		mscms.dll:DLL-���������� ������� ������������� ������ ����������:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		msvcp140.dll:Microsoft� C Runtime Library:14.40.33810.0:Microsoft Corporation
+		msvcp_win.dll:Microsoft� C Runtime Library:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		msvcrt.dll:Windows NT CRT DLL:7.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		mswsock.dll:���������� ���������� ������ API Microsoft Windows Sockets 2.0:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		napinsp.dll:��������� �������� ������������� ��� ���� ����������� �����:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		ncrypt.dll:������������� Windows NCrypt:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		net.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		nio.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		nlansp_c.dll:NLA Namespace Service Provider DLL:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		ntdll.dll:��������� ���������� NT:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		ntmarta.dll:��������� Windows NT MARTA:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		nvgpucomp64.dll:NVIDIA GPU Compiler Driver, Version 621.14 :32.0.16.2114:NVIDIA Corporation
+		nvoglv64.dll:NVIDIA Compatible OpenGL ICD:32.0.16.2114:NVIDIA Corporation
+		nvspcap64.dll:NVIDIA Game Proxy\x008\x16\x01FileVersion\x00\x001:**.**.**.**\x00\x008\x16\x01Produc:NVIDIA Corporation\x00\x00L$\x01FileDescriptio
+		ole32.dll:Microsoft OLE ��� Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		opengl32.dll:OpenGL Client DLL:10.0.26100.9278 (WinBuild.160101.0800):Microsoft Corporation
+		perfos.dll:���������� �������� ������������������ ������� Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		perfproc.dll:���������� �������� ������������������ ��������� ��������� Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		pfclient.dll:SysMain Client:10.0.26100.4202 (WinBuild.160101.0800):Microsoft Corporation
+		profapi.dll:User Profile Basic API:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		rasadhlp.dll:Remote Access AutoDial Helper:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		rsaenh.dll:Microsoft Enhanced Cryptographic Provider:10.0.26100.1 (WinBuild.160101.0800):Microsoft Corporation
+		sechost.dll:Host for SCM/SDDL/LSA Lookup APIs:10.0.26100.1 (WinBuild.160101.0800):Microsoft Corporation
+		shaderc.dll
+		shlwapi.dll:���������� ��������� �������� ��������:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		spirv-cross.dll
+		steam_api64.dll:Steam Client API:**.**.**.**:Valve Corporation
+		steamclient64.dll:Steamclient.dll:**.**.**.**:Valve Corporation
+		steamworks4j64.dll
+		sunmscapi.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		syslookup.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		textinputframework.dll:"TextInputFramework.DYNLINK":10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		tier0_s64.dll:tier0_s Dynamic Link Library:**.**.**.**:Valve Corporation
+		twinapi.appcore.dll:twinapi.appcore:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		ucrtbase.dll:Microsoft� C Runtime Library:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		uxtheme.dll:���������� ��� UxTheme (Microsoft):10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		vcruntime140_1.dll:Microsoft� C Runtime Library:14.40.33810.0:Microsoft Corporation
+		verify.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+		vstdlib_s64.dll:vstdlib_ s.dll:**.**.**.**:Valve Corporation
+		vulkan-1.dll:Vulkan Loader:**.**.**.**:
+		wbemcomn.dll:WMI:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		wbemprox.dll:WMI:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		wbemsvc.dll:WMI:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		win32u.dll:Win32u:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		windows.staterepositorycore.dll:Windows StateRepository API Core:10.0.26100.9711 (WinBuild.160101.0800):Microsoft Corporation
+		windows.storage.dll:API �������� Microsoft WinRT:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		winrnr.dll:LDAP RnR Provider DLL:10.0.26100.9278 (WinBuild.160101.0800):Microsoft Corporation
+		wldp.dll:�������� ���������� Windows:10.0.26100.9949 (WinBuild.160101.0800):Microsoft Corporation
+		wshbth.dll:Windows Sockets Helper DLL:10.0.26100.9549 (WinBuild.160101.0800):Microsoft Corporation
+		wshunix.dll:AF_UNIX Winsock2 Helper DLL:10.0.26100.1 (WinBuild.160101.0800):Microsoft Corporation
+		zip.dll:OpenJDK Platform binary:**.**.**.**:Eclipse Adoptium
+Stacktrace:
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115)
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129)
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70)
+-- Dynamic Lighting --
+Details:
+	Description: This section contains information related to dynamic lighting, this may not be related to your crash.
+	Mode: fancy
+	Dynamic Light Sources: 0
+	Spatial Hash Occupancy: 0 / 1024
+Stacktrace:
+	at knot//dev.lambdaurora.lambdynlights.LambDynLights.lambda$onInitializeClient$0(LambDynLights.java:131)
+	at knot//dev.yumi.mc.core.api.CrashReportEvents.lambda$static$1(CrashReportEvents.java:43)
+	at knot//net.minecraft.CrashReport.handler$hpl000$yumi_mc_core$yumi$onCrashReportCreate(CrashReport.java:1538)
+	at knot//net.minecraft.CrashReport.getDetails(CrashReport.java)
+	at knot//net.minecraft.CrashReport.getFriendlyReport(CrashReport.java:151)
+	at knot//net.minecraft.CrashReport.getFriendlyReport(CrashReport.java:157)
+	at knot//net.minecraft.client.Minecraft.saveReport(Minecraft.java:1027)
+	at knot//net.minecraft.client.Minecraft.saveReportAndShutdownSoundManager(Minecraft.java:1058)
+	at knot//net.minecraft.client.Minecraft.crash(Minecraft.java:1053)
+	at knot//net.minecraft.client.main.Main.main(Main.java:288)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:115)
+	at org.prismlauncher.EntryPoint.listen(EntryPoint.java:129)
+	at org.prismlauncher.EntryPoint.main(EntryPoint.java:70)
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Operating System: Windows 11 (amd64) version 10.0
+	Java Version: 25.0.5, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
+	Memory: 90822880 bytes (86 MiB) / 926941184 bytes (884 MiB) up to 8589934592 bytes (8192 MiB)
+	Memory (heap): init: 512MiB, used: 789MiB, committed: 884MiB, max: 8192MiB
+	Memory (non-heap): init: 007MiB, used: 258MiB, committed: 262MiB, max: 000MiB
+	CPUs: 4
+	Processor Vendor: GenuineIntel
+	Processor Name: Intel(R) Core(TM) i3-9100 CPU @ 3.60GHz
+	Identifier: Intel64 Family 6 Model 158 Stepping 11
+	Microarchitecture: Coffee Lake
+	Frequency (GHz): 3.60
+	Number of physical packages: 1
+	Number of physical CPUs: 4
+	Number of logical CPUs: 4
+	Graphics card #0 name: NVIDIA GeForce GTX 1650
+	Graphics card #0 vendor: NVIDIA
+	Graphics card #0 VRAM (MiB): 4096.00
+	Graphics card #0 deviceId: VideoController1
+	Graphics card #0 versionInfo: 32.0.16.2114
+	Graphics card #1 name: Intel(R) UHD Graphics 630
+	Graphics card #1 vendor: Intel Corporation
+	Graphics card #1 VRAM (MiB): 1024.00
+	Graphics card #1 deviceId: VideoController2
+	Graphics card #1 versionInfo: 26.20.100.7642
+	Memory slot #0 capacity (MiB): 16384.00
+	Memory slot #0 clockSpeed (GHz): 2.40
+	Memory slot #0 type: DDR4
+	Virtual memory max (MiB): 21123.26
+	Virtual memory used (MiB): 13759.20
+	Swap memory total (MiB): 4864.00
+	Swap memory used (MiB): 347.40
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 95694.33, total: 243093.00
+	Space in storage for workdir (MiB): available: 95694.33, total: 243093.00
+	Operating System Version: Microsoft Windows 11 build 26300
+	Process Elevated: true
+	Process Loads: Uptime: 61s, user: 116s (190.32%), kernel: 17s (27.63%), total: 133s (217.95%)
+	Process Virtual Size (MiB): 674.48
+	Process Resident Size (MiB): 1414.53
+	JVM Flags: 6 total; -XX:StackShadowPages=32 -XX: UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics -XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump -Xms512m -Xmx8192m
+	Debug Flags: 0 total; 
+	Fabric Mods: 
+		appleskin: AppleSkin 3.0.10 mc26.3
+		architectury: Architectury 22.1.7
+		async: Async 0.2.6-hotfix
+			fabric-permissions-api-v0: fabric-permissions-api 0.7.0
+			io_github_axalotldev_api: api 1.0.7
+			mixinsquared: MixinSquared 0.3.9
+		autotools: AutoTools 3.4.3
+		better-selection: Better Selection 1.9.1
+		betterf3: BetterF3 20.0.0
+		blockus: Blockus 2.18.5 26.3
+		carryon: Carry On 2.12.2
+		centered-crosshair: Centered Crosshair 1.6.0
+		chatanimation: ChatAnimation 1.3.5
+			emlib: EmLib 1.0.5
+		chatpatches: Chat Patches 8.0.0
+		chestpreview: Chest Preview 1.0.0 26.3
+		cloth-config: Cloth Config v26.3 26.3.161
+			cloth-basic-math: cloth-basic-math 0.6.1
+		clumps: Clumps 26.3.2
+		continuity: Continuity 3.0.1 26.3
+		cullleaves: Cull Leaves 4.1.2
+			midnightlib: MidnightLib 1.9.3
+		cwb: Cubes Without Borders 5.0.0 26.3
+		debugify: Debugify **.**.**.**
+		easegui: EaseGUI 1.0.0 26.3
+		emi: EMI 2.0.0 26.3 fabric
+		entityculling: EntityCulling 1.12.3
+			transition: TRansition 1.0.29
+			trender: TRender 1.0.18
+		fabric-api: Fabric API 0.169.0 26.3
+			fabric-advancement-api-v1: Fabric Advancement API (v1) 1.0.4 12f409e25d
+			fabric-api-base: Fabric API Base 2.1.1 83db0abb5d
+			fabric-api-lookup-api-v1: Fabric API Lookup API (v1) 2.0.27 3434d6d95d
+			fabric-biome-api-v1: Fabric Biome API (v1) 20.2.3 423307765d
+			fabric-block-api-v1: Fabric Block API (v1) 3.1.3 12f409e25d
+			fabric-block-getter-api-v2: Fabric BlockGetter API (v2) 2.0.12 ac417a8a5d
+			fabric-command-api-v2: Fabric Command API (v2) 3.1.5 12f409e25d
+			fabric-content-registries-v0: Fabric Content Registries (v0) 15.0.10 74ed1ea55d
+			fabric-convention-tags-v2: Fabric Convention Tags (v2) 4.10.8 187b64905d
+			fabric-crash-report-info-v1: Fabric Crash Report Info (v1) 1.0.9 fcdff87f5d
+			fabric-creative-tab-api-v1: Fabric Creative Tab API (v1) 5.0.25 12f409e25d
+			fabric-data-attachment-api-v1: Fabric Data Attachment API (v1) 2.2.38 af2d4d095d
+			fabric-data-generation-api-v1: Fabric Data Generation API (v1) 27.4.6 187b64905d
+			fabric-debug-api-v1: Fabric Debug API (v1) 1.0.8 5af7744b5d
+			fabric-dimensions-v1: Fabric Dimensions API (v1) 5.1.23 12f409e25d
+			fabric-entity-events-v1: Fabric Entity Events (v1) 6.0.7 12f409e25d
+			fabric-events-interaction-v0: Fabric Events Interaction (v0) 5.3.13 12f409e25d
+			fabric-game-rule-api-v1: Fabric Game Rule API (v1) 4.0.13 3434d6d95d
+			fabric-item-api-v1: Fabric Item API (v1) 14.8.4 12f409e25d
+			fabric-key-mapping-api-v1: Fabric Key Mapping API (v1) 2.1.2 eef706a05d
+			fabric-lifecycle-events-v1: Fabric Lifecycle Events (v1) 4.1.12 12f409e25d
+			fabric-loot-api-v3: Fabric Loot API (v3) 4.0.12 12f409e25d
+			fabric-menu-api-v1: Fabric Menu API (v1) 2.0.34 ed66f0a35d
+			fabric-message-api-v1: Fabric Message API (v1) 7.1.3 12f409e25d
+			fabric-mod-protocol-api-v1: Fabric Mod Protocol API (v1) 1.0.2 35b73b605d
+			fabric-model-loading-api-v1: Fabric Model Loading API (v1) 8.1.4 54bb04825d
+			fabric-networking-api-v1: Fabric Networking API (v1) 6.4.4 12f409e25d
+			fabric-object-builder-api-v1: Fabric Object Builder API (v1) 24.1.16 12f409e25d
+			fabric-particles-v1: Fabric Particles (v1) 5.0.31 12f409e25d
+			fabric-permission-api-v1: Fabric Permission API (v1) 1.0.11 fcdff87f5d
+			fabric-recipe-api-v1: Fabric Recipe API (v1) 10.0.15 12f409e25d
+			fabric-registry-sync-v0: Fabric Registry Sync (v0) 8.0.8 12f409e25d
+			fabric-renderer-api-v1: Fabric Renderer API (v1) 17.0.22 79385d0b5d
+			fabric-renderer-indigo: Fabric Renderer - Indigo 9.1.30 b9d63e335d
+			fabric-rendering-fluids-v1: Fabric Rendering Fluids (v1) 6.0.9 3434d6d95d
+			fabric-rendering-v1: Fabric Rendering (v1) 27.3.4 12f409e25d
+			fabric-resource-conditions-api-v1: Fabric Resource Conditions API (v1) 6.2.3 fd3b1d565d
+			fabric-resource-loader-v0: Fabric Resource Loader (v0) 3.3.30 4fc5413f5d
+			fabric-resource-loader-v1: Fabric Resource Loader (v1) 3.1.3 67333dbc5d
+			fabric-screen-api-v1: Fabric Screen API (v1) 5.2.7 12f409e25d
+			fabric-serialization-api-v1: Fabric Serialization API (v1) 2.0.10 bb0d41e65d
+			fabric-sound-api-v1: Fabric Sound API (v1) 2.0.9 3434d6d95d
+			fabric-tag-api-v1: Fabric Tag API (v1) 2.1.14 fcdff87f5d
+			fabric-transfer-api-v1: Fabric Transfer API (v1) 8.0.30 c8357e785d
+			fabric-transitive-access-wideners-v1: Fabric Transitive Access Wideners (v1) 8.1.19 e2f63d3e5d
+		fabric-language-kotlin: Fabric Language Kotlin 1.14.4 kotlin.2.5.0
+			org_jetbrains_kotlin_kotlin-reflect: kotlin-reflect 2.5.0
+			org_jetbrains_kotlin_kotlin-stdlib: kotlin-stdlib 2.5.0
+			org_jetbrains_kotlin_kotlin-stdlib-jdk7: kotlin-stdlib-jdk7 2.5.0
+			org_jetbrains_kotlin_kotlin-stdlib-jdk8: kotlin-stdlib-jdk8 2.5.0
+			org_jetbrains_kotlinx_atomicfu-jvm: atomicfu-jvm 0.33.0
+			org_jetbrains_kotlinx_kotlinx-coroutines-core-jvm: kotlinx-coroutines-core-jvm 1.11.0
+			org_jetbrains_kotlinx_kotlinx-coroutines-jdk8: kotlinx-coroutines-jdk8 1.11.0
+			org_jetbrains_kotlinx_kotlinx-datetime-jvm: kotlinx-datetime-jvm 0.8.0
+			org_jetbrains_kotlinx_kotlinx-io-bytestring-jvm: kotlinx-io-bytestring-jvm 0.9.3
+			org_jetbrains_kotlinx_kotlinx-io-core-jvm: kotlinx-io-core-jvm 0.9.3
+			org_jetbrains_kotlinx_kotlinx-serialization-cbor-jvm: kotlinx-serialization-cbor-jvm 1.13.0
+			org_jetbrains_kotlinx_kotlinx-serialization-core-jvm: kotlinx-serialization-core-jvm 1.13.0
+			org_jetbrains_kotlinx_kotlinx-serialization-json-jvm: kotlinx-serialization-json-jvm 1.13.0
+		fabricloader: Fabric Loader 0.20.1
+			mixinextras: MixinExtras 0.5.5
+		fabrishot: Fabrishot 1.19.0
+		fallingtree: FallingTree 25
+		farmersdelight: Farmer's Delight 26.3-3.6.31 refabricated
+		ferritecore: FerriteCore 9.0.0
+		forgeconfigapiport: Forge Config API Port 26.3.1
+			com_electronwill_night-config_core: core 3.8.4
+			com_electronwill_night-config_toml: toml 3.8.4
+		held-item-info: Held Item Info 1.9.3
+		hotwire: Hotwire **.**.**.**-beta.4 mc26.1-26.4
+			hotwire-core: Hotwire core **.**.**.**-beta.4
+		immediatelyfast: ImmediatelyFast 1.17.1 26.3
+		infinity_item_editor_re: Infinity Item Editor Re 26.3-1.5.0-B-F
+		inventoryprofilesnext: Inventory Profiles Next 2.3.8
+		iris: Iris 1.11.7 mc26.3
+			io_github_douira_glsl-transformer: glsl-transformer 3.0.0-pre3
+			org_anarres_jcpp: jcpp 1.4.14
+			org_antlr_antlr4-runtime: antlr4-runtime 4.13.1
+		jade: Jade 26.3.5 fabric
+		java: OpenJDK 64-Bit Server VM 25
+		journeymap: Journeymap 26.3-6.0.12
+			ar_com_hjg_pngj: pngj 2.1.0
+			commonnetworking: Common Network 26.3-1.1.1
+			journeymap-api-fabric: JourneyMap API 26.3-2.0.0
+		konkrete: Konkrete 1.11.1
+		lambdynlights: LambDynamicLights 4.13.1 26.3
+			lambdynlights_api: LambDynamicLights (API) 4.13.1 26.3
+			pride: Pride Lib 1.8.0 26.3
+			spruceui: SpruceUI 12.0.0 26.3
+			yumi_mc_core: Yumi Minecraft Libraries: Foundation 1.1.3 26.2
+				yumi_commons_collections: Yumi Commons: Collections 2.0.0
+				yumi_commons_core: Yumi Commons: Core 2.0.0
+				yumi_commons_event: Yumi Commons: Event 2.0.0
+		languagereload: Language Reload 1.7.8 26.3
+		libipn: libIPN 6.9.0
+		lithium: Lithium 0.26.6 mc26.3
+		mapfrontiers: MapFrontiers 3.0.0-beta.14
+		minecraft: Minecraft 26.3
+		modernfix: ModernFix 5.27.21-build.1
+		modmenu: Mod Menu 21.0.3
+		mousetweaks: Mouse Tweaks 2.31
+		nmc: No Mining Cooldown 3.3
+		no-resource-pack-warnings: No Resource Pack Warnings 1.5.0
+		ok_zoomer: Ok Zoomer 19.0.0-beta.3
+			wrench_wrapper: Wrench Wrapper 0.9.3
+			wrench_wrapper_backend: Wrench Wrapper (Backend) 0.9.3
+		placeholder-api: Placeholder API 3.2.0 26.3
+		polytone: Polytone 26.3-6.9.1
+			codecui: CodecUI 26.3-1.4.7
+			hollowpoint_nexp: nexp 1.2.1
+		prickle: PrickleMC **.**.**.**
+		punchy: Punchy 3.2c
+		punchy_moves: Punchy Moves 1.1
+			punchy_expressions: Punchy! Expressions 1.0.9
+		quick-pack: quick-pack 1.5.2
+		quickskin: Quick Skin 5.0.3
+		resourcify: Resourcify 1.8.8
+		sculkcompass: Sculk Compass HUD 1.0 26.3
+		shulkerboxtooltip: Shulker Box Tooltip 5.4.3 26.3
+		smoothscroll: Smooth Scrolling 3.0.2
+		smoothswapping: Smooth Swapping 0.9.11
+		sodium: Sodium 0.9.2 mc26.3
+		sodium-extra: Sodium Extra 0.9.4 mc26.3
+			me_flashyreese_mods_greenlight-api: greenlight-api 0.1.0 mc26.3
+		steamcraft: SteamCraft 1.0.0 26.3
+		tooltipscroll: Tooltip Scroll 1.6.0 26.3
+			lilylib: LilyLib 4.1.2 26.3
+		viafabricplus: ViaFabricPlus 5.1.4
+			com_seedfinding_mc_biome: mc_biome 1.171.1
+			com_seedfinding_mc_core: mc_core 1.210.0
+			com_seedfinding_mc_math: mc_math 1.171.0
+			com_seedfinding_mc_noise: mc_noise 1.171.1
+			com_seedfinding_mc_seed: mc_seed 1.171.2
+			com_viaversion_viaaprilfools-common: viaaprilfools-common 4.2.4
+			com_viaversion_viabackwards-common: viabackwards-common 5.12.3
+			com_viaversion_viaversion-common: viaversion-common 5.12.3
+			de_florianreuth_classic4j: classic4j 2.3.1
+			net_lenni0451_commons_unchecked: unchecked 1.9.2
+			net_lenni0451_reflect: Reflect 1.6.4
+			net_raphimc_vialegacy: ViaLegacy 3.1.1-SNAPSHOT
+			viafabricplus-api: ViaFabricPlus API 5.1.4
+		voicechat: Simple Voice Chat 2.6.27 26.3
+			voicechat_api: Simple Voice Chat API 2.6.27
+		voxy: Voxy 0.2.20-beta
+			org_apache_commons_commons-pool2: commons-pool2 2.12.0
+			org_lwjgl_lwjgl-lmdb: lwjgl-lmdb 3.4.1
+			org_lwjgl_lwjgl-lmdb_natives-linux: lwjgl-lmdb 3.4.1
+			org_lwjgl_lwjgl-lmdb_natives-windows: lwjgl-lmdb 3.4.1
+			org_lwjgl_lwjgl-zstd: lwjgl-zstd 3.4.1
+			org_lwjgl_lwjgl-zstd_natives-linux: lwjgl-zstd 3.4.1
+			org_lwjgl_lwjgl-zstd_natives-windows: lwjgl-zstd 3.4.1
+			org_lz4_lz4-java: lz4-java 1.8.0
+			org_rocksdb_rocksdbjni: rocksdbjni 10.2.1
+			org_tukaani_xz: xz 1.10
+			redis_clients_jedis: jedis 5.1.0
+		wanderingtraveler_monolith: Wandering Traveler 2.0.0
+			wanderingtraveler: Wandering Traveler 2.0.0
+			wanderingtraveler_monolith_shared: Wandering Traveler (shared files) 2.0.0
+		weatherglass: Weather Glass 0.6.2 26.3-fabric
+		yet_another_config_lib_v3: YetAnotherConfigLib 3.9.12 26.3-fabric
+			com_twelvemonkeys_common_common-image: common-image 3.12.0
+			com_twelvemonkeys_common_common-io: common-io 3.12.0
+			com_twelvemonkeys_common_common-lang: common-lang 3.12.0
+			com_twelvemonkeys_imageio_imageio-core: imageio-core 3.12.0
+			com_twelvemonkeys_imageio_imageio-metadata: imageio-metadata 3.12.0
+			com_twelvemonkeys_imageio_imageio-webp: imageio-webp 3.12.0
+			org_quiltmc_parsers_gson: gson 0.2.1
+			org_quiltmc_parsers_json: json 0.2.1
+	Loaded Shaderpack: Sculk-Echo-26.3.zip
+		Profile: Custom ( 14 options changed by user)
+	Yumi MC Core: 1.1.3 26.2
+	Launched Version: 26.3
+	Launcher name: PrismLauncher
+	Backend library: LWJGL version 3.4.3-snapshot
+	Window size: <not initialized>
+	Surface Info: <no surface>
+	SDL Platform: Windows
+	Graphics Device: NVIDIA GeForce GTX 1650/PCIe/SSE2
+	Graphics Backend: OpenGL
+	Graphics Vendor: NVIDIA Corporation
+	Graphics Drivers: 3.3.0 NVIDIA 621.14
+	Graphics Device Extensions: GL_ARB_multi_draw_indirect, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+	Graphics Device Type: OTHER
+	Graphics Device Features: DeviceFeatures[wireframeFillMode=true, shaderDrawParameters=true, multiDrawDirectInterleaved=false, multiDrawDirectSeparate=true, multiDrawIndirect=true, drawIndirect=true, nonZeroFirstInstance=true, persistentMapping=false]
+	GL debug messages: 
+	Is Modded: Definitely; Client brand changed to 'fabric'
+	Universe: 404
+	Type: Client
+	Locale: en_RU
+	System encoding: Cp1251
+	File encoding: UTF-8
+	CPU: 4x Intel(R) Core(TM) i3-9100 CPU @ 3.60GHz
+	Hotwire: Session: no switch, add or update yet
+	Hotwire: Mods turned off: none
+	Hotwire: Mods added: none
+	Hotwire: Mods updated: none
+	Hotwire: Classes redefined: none
+	Hotwire: Last operation: none
+	Hotwire: This crash: Was Hotwire involved? NO. No class Hotwire redefined, no mod it switched and none of its own code is in the trace.
+#@!@# Game crashed! Crash report saved to: #@!@# C:\Users\********\AppData\Roaming\PrismLauncher\instances\26.3 �� ��� ������ ����� 2\minecraft\crash-reports\crash-2026-12-13_12.27.00-client.txt
+2026-12-13T09:27:01.003425700Z hotwire-start-close WARN Unable to register Log4j shutdown hook because JVM is shutting down. Using SimpleLogger
+Процесс завершился с кодом -1.
+Log upload triggered at: 13 Dec 2026 12:27:19  0300

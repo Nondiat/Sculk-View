@@ -2,25 +2,16 @@ package com.sculkcompass.mixin;
 
 import com.sculkcompass.tracker.SoundTrackerManager;
 import net.minecraft.client.Camera;
-import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(GameRenderer.class)
-public class GameRendererMixin {
+@Mixin(Camera.class)
+public class CameraMixin {
 
-    @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
-    private void sculkcompass$applySuperFocusFov(
-            Camera camera,
-            float tickDelta,
-            boolean changingFov,
-            CallbackInfoReturnable<Float> cir
-    ) {
-        if (!changingFov) {
-            return;
-        }
+    @Inject(method = "calculateFov(F)F", at = @At("RETURN"), cancellable = true)
+    private void sculkcompass$applySuperFocusFov(float baseFov, CallbackInfoReturnable<Float> cir) {
         float progress = SoundTrackerManager.getFocusProgress();
         if (progress > 0.001f) {
             float inv = 1.0f - progress;
