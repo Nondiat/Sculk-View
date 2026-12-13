@@ -3,6 +3,9 @@ package com.sculkcompass.mixin;
 import com.sculkcompass.tracker.SoundTrackerManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.world.entity.Entity;
@@ -24,9 +27,19 @@ public class ClientPacketListenerMixin {
         Minecraft client = Minecraft.getInstance();
         if (client.level != null) {
             Entity entity = client.level.getEntity(packet.getId());
-            if (entity != null) {
+            if (entity instanceof AbstractClientPlayer player) {
+                SoundTrackerManager.onPlayerEntitySound(player);
+            } else if (entity != null) {
                 SoundTrackerManager.onSoundAt(entity.getX(), entity.getY(), entity.getZ());
             }
+        }
+    }
+
+    @Inject(method = "handleLevelEvent", at = @At("TAIL"))
+    private void sculkcompass$onLevelEvent(ClientboundLevelEventPacket packet, CallbackInfo ci) {
+        if (!packet.isGlobalEvent()) {
+            BlockPos pos = packet.getPos();
+            SoundTrackerManager.onSoundAt(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         }
     }
 }

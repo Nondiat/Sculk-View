@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import org.joml.Matrix3x2fStack;
 
@@ -505,6 +506,10 @@ public final class SculkCompassHudRenderer {
                     AbstractClientPlayer playerEntity = (!isPreview && !single.isDistant && single.tracked != null)
                             ? findClientPlayer(client, single.tracked)
                             : null;
+                    PlayerInfo playerInfo = (playerEntity == null && !isPreview && !single.isDistant
+                            && single.tracked != null && client.getConnection() != null)
+                            ? client.getConnection().getPlayerInfo(single.tracked.uuid)
+                            : null;
                     int headSize = 12;
                     int headX = mx - headSize / 2;
                     int headY = my - 16;
@@ -512,6 +517,8 @@ public final class SculkCompassHudRenderer {
                         drawSculkSilhouetteHead(graphics, mx, headY + headSize * 0.5f, headSize, alphaInt, single.flashing || easedFocus > 0.2f, 0xFF22D3EE, 0.25f);
                     } else if (playerEntity != null) {
                         PlayerFaceExtractor.extractRenderState(graphics, playerEntity.getSkin(), headX, headY, headSize);
+                    } else if (playerInfo != null) {
+                        PlayerFaceExtractor.extractRenderState(graphics, playerInfo.getSkin(), headX, headY, headSize);
                     } else {
                         drawDemoHead(graphics, mx, headY, headSize, accentColor, hairColor, alphaInt);
                     }
@@ -525,7 +532,11 @@ public final class SculkCompassHudRenderer {
                     drawVectorArrow(graphics, mx, my + 12.0f, deltaYaw, accentColor, quality);
                 } else {
                     float deltaYaw = SoundTrackerManager.shortestSignedAngle(meta.centroidBearing, cameraBearing);
-                    float fovAlpha = computeFovAlpha(Math.abs(deltaYaw), effectiveFov, cfg.fovOcclusionEnabled);
+                    float fovAlpha = computeFovAlpha(
+                            Math.abs(deltaYaw),
+                            effectiveFov,
+                            cfg.fovOcclusionEnabled && (isPreview || !SoundTrackerManager.isFocusActive())
+                    );
                     float combinedAlpha = fovAlpha * meta.maxDecay;
                     if (combinedAlpha <= 0.02f) {
                         continue;

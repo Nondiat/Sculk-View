@@ -3,21 +3,33 @@ package com.sculkcompass.tracker;
 import com.sculkcompass.SculkCompassMod;
 import com.sculkcompass.config.SculkCompassConfig;
 import com.sculkcompass.sound.SculkFocusAudioManager;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.waypoints.ClientWaypointManager;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.waypoints.TrackedWaypoint;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class SoundTrackerManager {
-    private static final double PLAYER_SOUND_MATCH_RADIUS_SQ = 3.5 * 3.5;
+    private static final double PLAYER_SOUND_MATCH_RADIUS_SQ = 5.5 * 5.5;
     private static final long MAX_SOLID_BUFFER_MS = 180_000L;
     private static final float FOV_EDGE_FEATHER_DEG = 6.0f;
     private static final float FADE_DURATION_SEC = 0.25f;
@@ -82,6 +94,43 @@ public final class SoundTrackerManager {
         return 1.0f - (t * t * t);
     }
 
+    public static void onPlayerEntitySound(AbstractClientPlayer target) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null || client.player == null || target == null) {
+            return;
+        }
+        SculkCompassConfig cfg = SculkCompassConfig.get();
+        if (!cfg.enabled) {
+            return;
+        }
+        AbstractClientPlayer self = client.player;
+        if (target.getUUID().equals(self.getUUID()) || target.isSpectator()) {
+            return;
+        }
+        double distFromSelf = Math.hypot(
+                target.getX() - self.getX(),
+                target.getZ() - self.getZ()
+        );
+        double rangeMultiplier = focusActive ? 3.0 : 1.0;
+        double effectiveResetDistance = cfg.resetDistance * rangeMultiplier;
+        double effectiveHearingRadius = focusActive ? effectiveResetDistance : cfg.hearingRadius;
+        if (distFromSelf > effectiveHearingRadius || distFromSelf >= effectiveResetDistance) {
+            return;
+        }
+
+        registerOrRefreshCoords(
+                client,
+                self,
+                target.getUUID(),
+                target.getGameProfile().name(),
+                target.getX(),
+                target.getZ(),
+                System.currentTimeMillis(),
+                cfg,
+                false
+        );
+    }
+
     public static void onSoundAt(double x, double y, double z) {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) {
@@ -93,7 +142,7 @@ public final class SoundTrackerManager {
         }
 
         AbstractClientPlayer self = client.player;
-        AbstractClientPlayer nearestPlayer = null;
+        Player nearestPlayer = null;
         double bestSoundDistSq = PLAYER_SOUND_MATCH_RADIUS_SQ;
 
         for (AbstractClientPlayer candidate : client.level.players()) {
@@ -101,7 +150,7 @@ public final class SoundTrackerManager {
                 continue;
             }
             double dx = candidate.getX() - x;
-            double dy = candidate.getY() - y;
+            double dy = (candidate.getY() + 0.9) - y;
             double dz = candidate.getZ() - z;
             double dSq = dx * dx + dy * dy + dz * dz;
             if (dSq <= bestSoundDistSq) {
@@ -125,53 +174,61 @@ public final class SoundTrackerManager {
             return;
         }
 
-        registerOrRefreshDetection(client, self, nearestPlayer, System.currentTimeMillis(), cfg, false);
+        registerOrRefreshCoords(
+                client,
+                self,
+                nearestPlayer.getUUID(),
+                nearestPlayer.getGameProfile().name(),
+                nearestPlayer.getX(),
+                nearestPlayer.getZ(),
+                System.currentTimeMillis(),
+                cfg,
+                false
+        );
     }
 
-    private static void registerOrRefreshDetection(
+    private static void registerOrRefreshCoords(
             Minecraft client,
             AbstractClientPlayer self,
-            AbstractClientPlayer target,
+            UUID targetUuid,
+            String targetName,
+            double targetX,
+            double targetZ,
             long nowMs,
             SculkCompassConfig cfg,
             boolean passiveFocusScan
     ) {
         long nextExpiresAt = nowMs + cfg.retentionMinutes * 60_000L;
-        TrackedPlayer existing = TRACKED.get(target.getUUID());
+        TrackedPlayer existing = TRACKED.get(targetUuid);
         boolean isBufferActive = existing != null && nowMs < existing.solidUntilMs;
 
         if (!isBufferActive) {
             // First detection or buffer expired: play directional Sculk click once & flash once
             if (cfg.sculkSoundEnabled) {
-                playDirectionalSculkCue(client, self, target.getX(), target.getZ(), cfg.sculkSoundVolume);
+                playDirectionalSculkCue(client, self, targetX, targetZ, cfg.sculkSoundVolume);
                 if (focusActive) {
                     SculkFocusAudioManager.playSlowedFocusSculkCueAt(
-                            client, self, target.getX(), target.getZ()
+                            client, self, targetX, targetZ
                     );
                 }
             }
 
             TrackedPlayer entry = existing != null
                     ? existing
-                    : new TrackedPlayer(
-                            target.getUUID(),
-                            target.getGameProfile().name(),
-                            target.getX(),
-                            target.getZ()
-                    );
-            entry.name = target.getGameProfile().name();
-            entry.lastX = target.getX();
-            entry.lastZ = target.getZ();
+                    : new TrackedPlayer(targetUuid, targetName, targetX, targetZ);
+            entry.name = targetName;
+            entry.lastX = targetX;
+            entry.lastZ = targetZ;
             entry.detectedAtMs = existing != null ? existing.detectedAtMs : nowMs;
             entry.flashUntilMs = nowMs + cfg.flashDurationMs;
             entry.solidUntilMs = Math.min(nextExpiresAt, nowMs + cfg.initialSolidBufferSeconds * 1000L);
             entry.expiresAtMs = nextExpiresAt;
-            TRACKED.put(target.getUUID(), entry);
+            TRACKED.put(targetUuid, entry);
         } else {
             // Buffer active: refresh live coords quietly without re-flashing or replaying Sculk audio
-            existing.name = target.getGameProfile().name();
-            existing.lastX = target.getX();
-            existing.lastZ = target.getZ();
+            existing.name = targetName;
+            existing.lastX = targetX;
+            existing.lastZ = targetZ;
             long targetSolid = passiveFocusScan
                     ? Math.max(existing.solidUntilMs, nowMs + cfg.initialSolidBufferSeconds * 1000L)
                     : Math.min(nowMs + MAX_SOLID_BUFFER_MS, existing.solidUntilMs + cfg.repeatSolidBonusSeconds * 1000L);
@@ -243,21 +300,150 @@ public final class SoundTrackerManager {
             );
         }
 
-        // In Super-Concentration mode, sense ALL loaded players within 3x resetDistance (150m default)
-        // regardless of whether they make sounds (< resetDistance shows full player, >= resetDistance shows ИПС entity)
+        // Snapshot loaded players and vanilla Locator Bar waypoints (ClientWaypointManager)
+        // so players beyond server entity-tracking distance (48-64m) up to 150m are still sensed!
+        Set<UUID> loadedPlayerIds = new HashSet<>();
+        Map<UUID, double[]> waypointCoords = new HashMap<>();
+        ClientPacketListener connection = client.getConnection();
+
         if (holdingFocus) {
             double focusScanRange = cfg.resetDistance * 3.0;
+
+            // 1) Loaded client players (exact coordinates)
             for (AbstractClientPlayer candidate : client.level.players()) {
                 if (candidate.getUUID().equals(self.getUUID()) || candidate.isSpectator()) {
                     continue;
                 }
+                loadedPlayerIds.add(candidate.getUUID());
                 double distFromSelf = Math.hypot(
                         candidate.getX() - self.getX(),
                         candidate.getZ() - self.getZ()
                 );
                 if (distFromSelf < focusScanRange) {
-                    registerOrRefreshDetection(client, self, candidate, nowMs, cfg, true);
+                    registerOrRefreshCoords(
+                            client,
+                            self,
+                            candidate.getUUID(),
+                            candidate.getGameProfile().name(),
+                            candidate.getX(),
+                            candidate.getZ(),
+                            nowMs,
+                            cfg,
+                            true
+                    );
                 }
+            }
+
+            // 2) Fallback scan of rendered entities for any Player not listed in level.players()
+            for (Entity entity : client.level.entitiesForRendering()) {
+                if (entity instanceof Player candidate
+                        && !candidate.getUUID().equals(self.getUUID())
+                        && !candidate.isSpectator()
+                        && loadedPlayerIds.add(candidate.getUUID())) {
+                    double distFromSelf = Math.hypot(
+                            candidate.getX() - self.getX(),
+                            candidate.getZ() - self.getZ()
+                    );
+                    if (distFromSelf < focusScanRange) {
+                        registerOrRefreshCoords(
+                                client,
+                                self,
+                                candidate.getUUID(),
+                                candidate.getGameProfile().name(),
+                                candidate.getX(),
+                                candidate.getZ(),
+                                nowMs,
+                                cfg,
+                                true
+                        );
+                    }
+                }
+            }
+
+            // 3) Vanilla ClientWaypointManager (Locator Bar waypoints): detects players beyond server
+            // entity-tracking radius (e.g. 48-150 blocks) as Vec3iWaypoint / ChunkWaypoint
+            if (connection != null) {
+                ClientWaypointManager waypointManager = connection.getWaypointManager();
+                if (waypointManager != null) {
+                    Camera camera = client.gameRenderer.mainCamera();
+                    float cameraBearing = minecraftYawToCompassBearing(camera.yRot());
+                    double focusScanRangeSq = focusScanRange * focusScanRange;
+
+                    waypointManager.forEachWaypoint(self, (TrackedWaypoint wp) -> {
+                        Optional<UUID> maybeUuid = wp.id().left();
+                        if (maybeUuid.isEmpty()) {
+                            return;
+                        }
+                        UUID targetUuid = maybeUuid.get();
+                        if (targetUuid.equals(self.getUUID()) || loadedPlayerIds.contains(targetUuid)) {
+                            return;
+                        }
+                        PlayerInfo info = connection.getPlayerInfo(targetUuid);
+                        if (info != null && info.getGameMode() == GameType.SPECTATOR) {
+                            return;
+                        }
+                        double distSq = wp.distanceSquared(self);
+                        if (!Double.isFinite(distSq) || distSq >= focusScanRangeSq) {
+                            return;
+                        }
+                        double relYaw = wp.yawAngleToCamera(client.level, camera, entity -> 1.0f);
+                        if (!Double.isFinite(relYaw)) {
+                            return;
+                        }
+                        double dist = Math.max(0.5, Math.sqrt(Math.max(0.0, distSq)));
+                        float worldBearing = normalize360(cameraBearing + (float) relYaw);
+                        double rad = Math.toRadians(worldBearing);
+                        double estX = self.getX() + Math.sin(rad) * dist;
+                        double estZ = self.getZ() - Math.cos(rad) * dist;
+                        String targetName = info != null ? info.getProfile().name() : "Игрок";
+
+                        waypointCoords.put(targetUuid, new double[]{estX, estZ});
+                        registerOrRefreshCoords(
+                                client,
+                                self,
+                                targetUuid,
+                                targetName,
+                                estX,
+                                estZ,
+                                nowMs,
+                                cfg,
+                                true
+                        );
+                    });
+                }
+            }
+        } else if (!TRACKED.isEmpty() && connection != null) {
+            // Keep coordinates fresh for already-tracked players who moved outside entity-tracking range
+            ClientWaypointManager waypointManager = connection.getWaypointManager();
+            if (waypointManager != null) {
+                Camera camera = client.gameRenderer.mainCamera();
+                float cameraBearing = minecraftYawToCompassBearing(camera.yRot());
+                double maxKeepRangeSq = (cfg.resetDistance * 3.0) * (cfg.resetDistance * 3.0);
+
+                waypointManager.forEachWaypoint(self, (TrackedWaypoint wp) -> {
+                    Optional<UUID> maybeUuid = wp.id().left();
+                    if (maybeUuid.isEmpty()) {
+                        return;
+                    }
+                    UUID targetUuid = maybeUuid.get();
+                    if (!TRACKED.containsKey(targetUuid)) {
+                        return;
+                    }
+                    double distSq = wp.distanceSquared(self);
+                    if (!Double.isFinite(distSq) || distSq >= maxKeepRangeSq) {
+                        return;
+                    }
+                    double relYaw = wp.yawAngleToCamera(client.level, camera, entity -> 1.0f);
+                    if (!Double.isFinite(relYaw)) {
+                        return;
+                    }
+                    double dist = Math.max(0.5, Math.sqrt(Math.max(0.0, distSq)));
+                    float worldBearing = normalize360(cameraBearing + (float) relYaw);
+                    double rad = Math.toRadians(worldBearing);
+                    double estX = self.getX() + Math.sin(rad) * dist;
+                    double estZ = self.getZ() - Math.cos(rad) * dist;
+                    waypointCoords.put(targetUuid, new double[]{estX, estZ});
+                });
             }
         }
 
@@ -274,12 +460,22 @@ public final class SoundTrackerManager {
             }
 
             // Refresh live coordinates if player is loaded in client level
+            boolean refreshedFromEntity = false;
             for (AbstractClientPlayer p : client.level.players()) {
                 if (p.getUUID().equals(entry.uuid)) {
                     entry.lastX = p.getX();
                     entry.lastZ = p.getZ();
                     entry.name = p.getGameProfile().name();
+                    refreshedFromEntity = true;
                     break;
+                }
+            }
+
+            if (!refreshedFromEntity) {
+                double[] wpPos = waypointCoords.get(entry.uuid);
+                if (wpPos != null) {
+                    entry.lastX = wpPos[0];
+                    entry.lastZ = wpPos[1];
                 }
             }
 
@@ -328,7 +524,8 @@ public final class SoundTrackerManager {
 
         for (TrackedPlayer entry : TRACKED.values()) {
             float targetFovAlpha = 1.0f;
-            if (cfg.fovOcclusionEnabled) {
+            // During Super-Concentration, grant full 360-degree awareness (no FOV blind spot through walls/darkness)
+            if (cfg.fovOcclusionEnabled && !focusActive) {
                 float bearing = computeBearing(entry.lastX - selfX, entry.lastZ - selfZ);
                 float absDelta = Math.abs(shortestSignedAngle(bearing, cameraYaw));
                 if (absDelta <= fadeInner) {
