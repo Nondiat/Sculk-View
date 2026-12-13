@@ -6,6 +6,7 @@ import type {
   ComputedMarker,
 } from '../types/compass';
 import {
+  CLUSTER_THRESHOLD_DEG,
   clusterCompassMarkers,
   computeEffectiveTiltDeg,
   getCardinalPoints,
@@ -20,6 +21,7 @@ interface SculkCompass3DProps {
   markers: ComputedMarker[];
   settings: CompassSettings;
   maxScale?: number;
+  focusProgress?: number;
 }
 
 interface SlotPos {
@@ -503,20 +505,38 @@ function drawSculkOrbitalDisc(
   cameraBearing: number,
   flashing: boolean,
   quality: CompassQualityMode,
+  focusProgress: number,
 ) {
   const rx = Math.round(radius);
   const ry = Math.max(8, Math.round(radius * verticalScale));
 
+  // Single ease-driven pulse ring: expands out from INNER_R on hold and retracts smoothly back inside on release
+  if (focusProgress > 0.005) {
+    const auraR = radius + 11.5 * focusProgress;
+    const crestBoost = Math.sin(focusProgress * Math.PI) * 0.24;
+    const auraAlpha = Math.min(0.88, focusProgress * 0.62 + crestBoost);
+    drawQualityEllipse(
+      ctx,
+      auraR,
+      verticalScale,
+      `rgba(34, 211, 238, ${auraAlpha.toFixed(4)})`,
+      quality,
+      false,
+      quality === 'ultra' ? 1.45 : 1.0,
+    );
+  }
+
   if (quality === 'ultra') {
     ctx.save();
     ctx.scale(1, verticalScale);
-    const haloGrad = ctx.createRadialGradient(0, 0, radius * 0.72, 0, 0, radius + 12);
+    const haloGrad = ctx.createRadialGradient(0, 0, radius * 0.72, 0, 0, radius + 12 + focusProgress * 6);
     haloGrad.addColorStop(0, 'rgba(20, 184, 166, 0.00)');
-    haloGrad.addColorStop(0.68, flashing ? 'rgba(103, 232, 249, 0.24)' : 'rgba(34, 211, 238, 0.18)');
+    const haloMidAlpha = (flashing ? 0.24 : 0.18) + focusProgress * 0.18;
+    haloGrad.addColorStop(0.68, `rgba(34, 211, 238, ${Math.min(0.55, haloMidAlpha).toFixed(4)})`);
     haloGrad.addColorStop(1, 'rgba(20, 184, 166, 0.00)');
     ctx.fillStyle = haloGrad;
     ctx.beginPath();
-    ctx.arc(0, 0, radius + 12, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius + 12 + focusProgress * 6, 0, Math.PI * 2);
     ctx.fill();
 
     const maxAlpha = Math.max(0.15, Math.min(0.95, bgOpacity * 0.88));
@@ -543,27 +563,39 @@ function drawSculkOrbitalDisc(
       const rawHalfW = Math.round(Math.sqrt(Math.max(0.0, 1.0 - normY * normY)) * rx);
       const halfW = quality === 'pixel' ? Math.round(rawHalfW / 2.0) * 2 : rawHalfW;
       if (halfW > 0) {
-        const r = Math.round(6 + radial * 7);
-        const g = Math.round(13 + radial * 18);
-        const b = Math.round(20 + radial * 24);
+        const r = Math.round(6 + radial * (7 + focusProgress * 4));
+        const g = Math.round(13 + radial * (18 + focusProgress * 12));
+        const b = Math.round(20 + radial * (24 + focusProgress * 14));
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${maxBgAlpha.toFixed(4)})`;
         ctx.fillRect(-halfW, dy, halfW * 2, rowStep);
       }
     }
   }
 
+  const innerTrackAlpha = (quality === 'ultra' ? 0.38 : 0.2706) + focusProgress * 0.22;
   drawQualityEllipse(
     ctx,
     radius - 3.0,
     verticalScale,
-    quality === 'ultra' ? 'rgba(20, 184, 166, 0.38)' : 'rgba(20, 184, 166, 0.2706)',
+    `rgba(20, 184, 166, ${Math.min(0.85, innerTrackAlpha).toFixed(4)})`,
     quality,
     false,
     0.85,
   );
 
-  const rimColor = flashing ? 'rgba(103, 232, 249, 0.96)' : 'rgba(34, 211, 238, 0.88)';
-  drawQualityEllipse(ctx, radius, verticalScale, rimColor, quality, true, quality === 'ultra' ? 1.35 : 1.0);
+  const rimColor =
+    flashing || focusProgress > 0.35
+      ? `rgba(103, 232, 249, ${Math.min(1, 0.88 + focusProgress * 0.12).toFixed(4)})`
+      : 'rgba(34, 211, 238, 0.88)';
+  drawQualityEllipse(
+    ctx,
+    radius,
+    verticalScale,
+    rimColor,
+    quality,
+    true,
+    quality === 'ultra' ? 1.35 + focusProgress * 0.25 : 1.0,
+  );
 
   for (let deg = 0; deg < 360; deg += 15) {
     const isNorth = deg === 0;
@@ -733,6 +765,7 @@ function renderModCompassFrame(
   settings: CompassSettings,
   nowMs: number,
   animTracker: AnimationTrackerState,
+  focusProgress: number,
 ) {
   const quality: CompassQualityMode = settings.qualityMode ?? 'standard';
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -762,7 +795,16 @@ function renderModCompassFrame(
   const verticalFlatten = Math.cos((effectiveTiltDeg * Math.PI) / 180.0);
   const anyFlashing = displayItems.some((item) => item.isFlashing);
 
-  drawSculkOrbitalDisc(ctx, INNER_R, verticalFlatten, settings.bgOpacity, cameraBearing, anyFlashing, quality);
+  drawSculkOrbitalDisc(
+    ctx,
+    INNER_R,
+    verticalFlatten,
+    settings.bgOpacity,
+    cameraBearing,
+    anyFlashing,
+    quality,
+    focusProgress,
+  );
 
   const dotY = Math.round(-INNER_R * verticalFlatten);
   if (quality === 'pixel') {
@@ -850,14 +892,26 @@ function renderModCompassFrame(
 
     if (item.kind === 'single') {
       const m = item.marker;
-      const accentRgba = hexToRgba(m.bot.color, combinedAlpha);
-      const hairRgba = hexToRgba(m.bot.hairColor, combinedAlpha);
-      const textRgba = `rgba(230, 241, 245, ${combinedAlpha.toFixed(4)})`;
+      if (item.isAnonymousIps) {
+        const sculkAccent = item.isFlashing
+          ? `rgba(103, 232, 249, ${combinedAlpha.toFixed(4)})`
+          : `rgba(34, 211, 238, ${combinedAlpha.toFixed(4)})`;
+        const ipsText = `rgba(103, 232, 249, ${combinedAlpha.toFixed(4)})`;
 
-      drawDemoHead(ctx, mx, my - 16, 12, accentRgba, hairRgba, combinedAlpha);
-      const tag = `${m.bot.name} ${Math.round(m.distance)}м`;
-      drawShadowText(ctx, tag, mx, my - 2, textRgba, combinedAlpha * 0.9);
-      drawVectorArrow(ctx, mx, my + 12.0, item.deltaYaw, accentRgba, quality);
+        drawSculkSilhouetteHead(ctx, mx, my - 10, 11.5, combinedAlpha, item.isFlashing, quality);
+        const tag = `ИПС ${Math.round(m.distance)}м`;
+        drawShadowText(ctx, tag, mx, my - 2, ipsText, combinedAlpha * 0.9);
+        drawVectorArrow(ctx, mx, my + 12.0, item.deltaYaw, sculkAccent, quality);
+      } else {
+        const accentRgba = hexToRgba(m.bot.color, combinedAlpha);
+        const hairRgba = hexToRgba(m.bot.hairColor, combinedAlpha);
+        const textRgba = `rgba(230, 241, 245, ${combinedAlpha.toFixed(4)})`;
+
+        drawDemoHead(ctx, mx, my - 16, 12, accentRgba, hairRgba, combinedAlpha);
+        const tag = `${m.bot.name} ${Math.round(m.distance)}м`;
+        drawShadowText(ctx, tag, mx, my - 2, textRgba, combinedAlpha * 0.9);
+        drawVectorArrow(ctx, mx, my + 12.0, item.deltaYaw, accentRgba, quality);
+      }
     } else {
       const sculkAccent = item.isFlashing
         ? `rgba(103, 232, 249, ${combinedAlpha.toFixed(4)})`
@@ -893,6 +947,7 @@ export const SculkCompass3D: React.FC<SculkCompass3DProps> = ({
   markers,
   settings,
   maxScale,
+  focusProgress = 0,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animTrackerRef = useRef<AnimationTrackerState>({
@@ -902,7 +957,13 @@ export const SculkCompass3D: React.FC<SculkCompass3DProps> = ({
     formationShifts: new Map(),
   });
 
-  const displayItems = clusterCompassMarkers(markers, cameraYaw, settings);
+  const displayItems = clusterCompassMarkers(
+    markers,
+    cameraYaw,
+    settings,
+    CLUSTER_THRESHOLD_DEG,
+    focusProgress,
+  );
   const effectiveTiltDeg = computeEffectiveTiltDeg(settings, cameraPitch);
   const hasFlashing = displayItems.some((item) => item.isFlashing);
 
@@ -911,8 +972,9 @@ export const SculkCompass3D: React.FC<SculkCompass3DProps> = ({
     cameraPitch,
     markers,
     settings,
+    focusProgress,
   });
-  latestRef.current = { cameraYaw, cameraPitch, markers, settings };
+  latestRef.current = { cameraYaw, cameraPitch, markers, settings, focusProgress };
 
   useEffect(() => {
     if (!settings.enabled || !canvasRef.current) return;
@@ -928,6 +990,7 @@ export const SculkCompass3D: React.FC<SculkCompass3DProps> = ({
       settings,
       nowMs,
       animTrackerRef.current,
+      focusProgress,
     );
 
     if (!hasFlashing && !hasMergeAnim) {
@@ -938,7 +1001,13 @@ export const SculkCompass3D: React.FC<SculkCompass3DProps> = ({
     const tick = () => {
       if (!canvasRef.current) return;
       const cur = latestRef.current;
-      const curItems = clusterCompassMarkers(cur.markers, cur.cameraYaw, cur.settings);
+      const curItems = clusterCompassMarkers(
+        cur.markers,
+        cur.cameraYaw,
+        cur.settings,
+        CLUSTER_THRESHOLD_DEG,
+        cur.focusProgress,
+      );
       const curTilt = computeEffectiveTiltDeg(cur.settings, cur.cameraPitch);
       const tNow = Date.now();
 
@@ -966,6 +1035,7 @@ export const SculkCompass3D: React.FC<SculkCompass3DProps> = ({
         cur.settings,
         tNow,
         animTrackerRef.current,
+        cur.focusProgress,
       );
 
       if (anyAnimActive || curItems.some((it) => it.isFlashing)) {

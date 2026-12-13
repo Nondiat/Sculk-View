@@ -3,7 +3,8 @@
   "package": "com.sculkcompass.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ClientPacketListenerMixin"
+    "ClientPacketListenerMixin",
+    "GameRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

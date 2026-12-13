@@ -10,6 +10,7 @@ import type {
 } from '../types/compass';
 import {
   computeBearingAndDistance,
+  computeFocusEffectiveFov,
   getEffectiveFov,
   shortestSignedAngle,
 } from '../utils/compassMath';
@@ -26,6 +27,7 @@ interface MinecraftScene3DProps {
   ripples: AcousticRipple[];
   settings: CompassSettings;
   botsMoving: boolean;
+  focusProgress?: number;
 }
 
 interface ProjectedTag {
@@ -115,6 +117,7 @@ export const MinecraftScene3D: React.FC<MinecraftScene3DProps> = ({
   ripples,
   settings,
   botsMoving,
+  focusProgress = 0,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [projectedTags, setProjectedTags] = useState<ProjectedTag[]>([]);
@@ -130,6 +133,7 @@ export const MinecraftScene3D: React.FC<MinecraftScene3DProps> = ({
     ripples,
     settings,
     botsMoving,
+    focusProgress,
   });
   liveRef.current = {
     selfPos,
@@ -141,6 +145,7 @@ export const MinecraftScene3D: React.FC<MinecraftScene3DProps> = ({
     ripples,
     settings,
     botsMoving,
+    focusProgress,
   };
 
   useEffect(() => {
@@ -171,6 +176,9 @@ export const MinecraftScene3D: React.FC<MinecraftScene3DProps> = ({
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -457,17 +465,24 @@ export const MinecraftScene3D: React.FC<MinecraftScene3DProps> = ({
 
       const state = liveRef.current;
       const { x: sx, y: sy, z: sz } = state.selfPos;
+      const focusP = state.focusProgress ?? 0;
 
-      const desiredFov = getEffectiveFov(state.settings);
-      const verticalFov = THREE.MathUtils.clamp(desiredFov * 0.72, 42, 92);
-      if (Math.abs(camera.fov - verticalFov) > 0.1) {
+      const desiredFov = computeFocusEffectiveFov(state.settings, focusP);
+      const verticalFov = THREE.MathUtils.clamp(desiredFov * 0.72, 26, 92);
+      if (Math.abs(camera.fov - verticalFov) > 0.05) {
         camera.fov = verticalFov;
         camera.updateProjectionMatrix();
       }
 
-      const hrScale = state.settings.hearingRadius / 44;
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.density = 0.012 - 0.004 * focusP;
+      }
+
+      const hrMult = 1 + 2 * focusP;
+      const hrScale = (state.settings.hearingRadius * hrMult) / 44;
       ring44.scale.set(hrScale, 1, hrScale);
       ring44.position.set(sx, sy + 0.08, sz);
+      ring44Mat.opacity = 0.22 + 0.2 * focusP;
 
       const yawRad = THREE.MathUtils.degToRad(-state.cameraYaw);
       const pitchRad = THREE.MathUtils.degToRad(-state.cameraPitch);
@@ -610,13 +625,15 @@ export const MinecraftScene3D: React.FC<MinecraftScene3DProps> = ({
           const { bearing, distance } = computeBearingAndDistance(bot.x, bot.z, sx, sz);
           const deltaYaw = shortestSignedAngle(bearing, state.cameraYaw);
           const inFovOcclusion = state.settings.fovOcclusionEnabled && Math.abs(deltaYaw) <= halfFov;
+          const isDistantIps =
+            distance >= state.settings.resetDistance && (markerMap.has(bot.id) || focusP > 0.1);
 
           nextTags.push({
             id: bot.id,
             xPct,
             yPct,
-            name: bot.name,
-            color: bot.color,
+            name: isDistantIps ? 'ИПС' : bot.name,
+            color: isDistantIps ? '#67E8F9' : bot.color,
             distance,
             tracked: markerMap.has(bot.id),
             inFovOcclusion,
@@ -684,7 +701,7 @@ export const MinecraftScene3D: React.FC<MinecraftScene3DProps> = ({
   }, []);
 
   return (
-    <div className="relative w-full h-full">
+    <div className="absolute inset-0 overflow-hidden">
       {/* Isolated WebGL canvas mount */}
       <div ref={mountRef} className="absolute inset-0 w-full h-full" />
 

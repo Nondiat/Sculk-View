@@ -73,8 +73,16 @@ public final class SculkCompassHudRenderer {
         float blend = 1.0f - (float) Math.exp(-dtSec / 0.055f);
         smoothedTiltDeg += (targetTilt - smoothedTiltDeg) * blend;
 
+        long nowMs = System.currentTimeMillis();
+        float focusProgress = SoundTrackerManager.getFocusProgress();
+        float farFadeAlpha = SoundTrackerManager.getFarMarkerFadeAlpha(nowMs);
+
         int screenW = client.getWindow().getGuiScaledWidth();
         int screenH = client.getWindow().getGuiScaledHeight();
+        if (focusProgress > 0.005f) {
+            drawScreenFocusVignette(graphics, screenW, screenH, easeOutCubic(focusProgress));
+        }
+
         float centerX = screenW * cfg.hudX;
         float centerY = screenH * cfg.hudY;
 
@@ -92,7 +100,9 @@ public final class SculkCompassHudRenderer {
                 true,
                 0,
                 false,
-                null
+                null,
+                focusProgress,
+                farFadeAlpha
         );
     }
 
@@ -148,6 +158,45 @@ public final class SculkCompassHudRenderer {
             boolean demoFlashing,
             PreviewApproachAnim approachAnim
     ) {
+        renderCompassPreview(
+                graphics,
+                client,
+                font,
+                centerX,
+                centerY,
+                cameraBearing,
+                previewPitchDeg,
+                previewScale,
+                cfg,
+                showDemoMarkers,
+                demoClusterCount,
+                demoFlashing,
+                approachAnim,
+                0.0f,
+                0.0f
+        );
+    }
+
+    /**
+     * Full preview overload supporting directional joins and Super-Concentration test animation.
+     */
+    public static void renderCompassPreview(
+            GuiGraphicsExtractor graphics,
+            Minecraft client,
+            Font font,
+            float centerX,
+            float centerY,
+            float cameraBearing,
+            float previewPitchDeg,
+            float previewScale,
+            SculkCompassConfig cfg,
+            boolean showDemoMarkers,
+            int demoClusterCount,
+            boolean demoFlashing,
+            PreviewApproachAnim approachAnim,
+            float previewFocusProgress,
+            float previewFarFadeAlpha
+    ) {
         float effectiveTilt = cfg.computeEffectiveTiltDeg(previewPitchDeg);
         renderCompassCore(
                 graphics,
@@ -163,7 +212,9 @@ public final class SculkCompassHudRenderer {
                 showDemoMarkers,
                 demoClusterCount,
                 demoFlashing,
-                approachAnim
+                approachAnim,
+                previewFocusProgress,
+                previewFarFadeAlpha
         );
     }
 
@@ -181,11 +232,14 @@ public final class SculkCompassHudRenderer {
             boolean showDemoMarkers,
             int demoClusterCount,
             boolean demoFlashing,
-            PreviewApproachAnim approachAnim
+            PreviewApproachAnim approachAnim,
+            float focusProgress,
+            float farFadeAlpha
     ) {
         float verticalFlatten = (float) Math.cos(Math.toRadians(effectiveTiltDeg));
         long nowMs = System.currentTimeMillis();
         String quality = cfg.qualityMode == null ? "standard" : cfg.qualityMode;
+        float easedFocus = easeOutCubic(focusProgress);
 
         boolean anyLiveFlashing = demoFlashing;
         if (!isPreview) {
@@ -205,6 +259,15 @@ public final class SculkCompassHudRenderer {
         // 1. Inner Sculk orbital disc (branched across pixel / standard / ultra quality)
         float innerR = 45.0f;
         drawSculkOrbitalDisc(graphics, innerR, verticalFlatten, cfg.bgOpacity, cameraBearing, anyLiveFlashing, quality);
+
+        // Super-Concentration single outward expanding & retracting pulse wave
+        if (easedFocus > 0.005f) {
+            float waveRadius = innerR * (1.0f + 0.30f * easedFocus);
+            int waveAlpha = Math.max(8, Math.min(200, Math.round(easedFocus * 175.0f)));
+            drawQualityEllipse(graphics, waveRadius, verticalFlatten, (waveAlpha << 24) | 0x0022D3EE, quality, true);
+            int glowAlpha = Math.max(4, Math.min(90, Math.round(easedFocus * 68.0f)));
+            drawQualityEllipse(graphics, innerR + 1.5f, verticalFlatten, (glowAlpha << 24) | 0x0067E8F9, quality, false);
+        }
 
         // Top cyan guide dot on inner circle (12 o'clock)
         int dotY = Math.round(-innerR * verticalFlatten);
@@ -270,9 +333,10 @@ public final class SculkCompassHudRenderer {
 
         // 5. Build active targets -> Apply 5° Angular Clustering -> Render Single or "Группа" markers
         float markerR = 96.0f;
-        float effectiveFov = cfg.autoFov && client != null && client.options != null
+        float baseFov = cfg.autoFov && client != null && client.options != null
                 ? client.options.fov().get().floatValue()
                 : cfg.manualFov;
+        float effectiveFov = baseFov * (1.0f - 0.25f * easedFocus);
 
         List<TargetCandidate> candidates = new ArrayList<>();
 
@@ -313,6 +377,7 @@ public final class SculkCompassHudRenderer {
                                 joiningNow ? 0xFF92400E : 0xFF0E7490,
                                 1.0f,
                                 demoFlashing,
+                                false,
                                 null
                         ));
                     }
@@ -325,6 +390,7 @@ public final class SculkCompassHudRenderer {
                             0xFF92400E,
                             1.0f,
                             demoFlashing,
+                            false,
                             null
                     ));
                 } else {
@@ -338,9 +404,25 @@ public final class SculkCompassHudRenderer {
                                 demo.hairColor,
                                 1.0f,
                                 demoFlashing,
+                                false,
                                 null
                         ));
                     }
+                }
+
+                if (farFadeAlpha > 0.01f) {
+                    candidates.add(new TargetCandidate(
+                            "demo-far-ips",
+                            "ИПС",
+                            315.0f,
+                            112.0,
+                            0xFF67E8F9,
+                            0xFF0E7490,
+                            farFadeAlpha,
+                            demoFlashing || easedFocus > 0.2f,
+                            true,
+                            null
+                    ));
                 }
             }
         } else if (client.player != null) {
@@ -348,13 +430,19 @@ public final class SculkCompassHudRenderer {
             double selfZ = client.player.getZ();
 
             for (TrackedPlayer entry : SoundTrackerManager.getTrackedPlayers()) {
-                float decayAlpha = SoundTrackerManager.computeDecayAlpha(entry, nowMs);
-                if (decayAlpha <= 0.01f) {
-                    continue;
-                }
                 double dx = entry.lastX - selfX;
                 double dz = entry.lastZ - selfZ;
                 double dist = Math.hypot(dx, dz);
+                boolean isDistant = dist >= cfg.resetDistance;
+
+                float decayAlpha = SoundTrackerManager.computeDecayAlpha(entry, nowMs);
+                if (isDistant) {
+                    decayAlpha *= farFadeAlpha;
+                }
+                if (decayAlpha <= 0.01f) {
+                    continue;
+                }
+
                 float bearing = SoundTrackerManager.computeBearing(dx, dz);
                 boolean flashing = nowMs < entry.flashUntilMs;
 
@@ -367,6 +455,7 @@ public final class SculkCompassHudRenderer {
                         0xFF0E7490,
                         decayAlpha,
                         flashing,
+                        isDistant,
                         entry
                 ));
             }
@@ -413,21 +502,25 @@ public final class SculkCompassHudRenderer {
                     int accentColor = (alphaInt << 24) | (single.accentColor & 0x00FFFFFF);
                     int hairColor = (alphaInt << 24) | (single.hairColor & 0x00FFFFFF);
 
-                    AbstractClientPlayer playerEntity = (!isPreview && single.tracked != null)
+                    AbstractClientPlayer playerEntity = (!isPreview && !single.isDistant && single.tracked != null)
                             ? findClientPlayer(client, single.tracked)
                             : null;
                     int headSize = 12;
                     int headX = mx - headSize / 2;
                     int headY = my - 16;
-                    if (playerEntity != null) {
+                    if (single.isDistant) {
+                        drawSculkSilhouetteHead(graphics, mx, headY + headSize * 0.5f, headSize, alphaInt, single.flashing || easedFocus > 0.2f, 0xFF22D3EE, 0.25f);
+                    } else if (playerEntity != null) {
                         PlayerFaceExtractor.extractRenderState(graphics, playerEntity.getSkin(), headX, headY, headSize);
                     } else {
                         drawDemoHead(graphics, mx, headY, headSize, accentColor, hairColor, alphaInt);
                     }
 
-                    String tag = single.name + " " + Math.round(single.distance) + "м";
+                    String tag = single.isDistant
+                            ? ("ИПС " + Math.round(single.distance) + "м")
+                            : (single.name + " " + Math.round(single.distance) + "м");
                     int tagW = font.width(tag);
-                    graphics.text(font, tag, mx - tagW / 2, my - 2, textColor, true);
+                    graphics.text(font, tag, mx - tagW / 2, my - 2, single.isDistant ? ((alphaInt << 24) | 0x0067E8F9) : textColor, true);
 
                     drawVectorArrow(graphics, mx, my + 12.0f, deltaYaw, accentColor, quality);
                 } else {
@@ -467,11 +560,11 @@ public final class SculkCompassHudRenderer {
                             meta.clusterId
                     );
 
-                    // 2) Group label: "Группа (N) 14–38м"
+                    // 2) Group label: "Группа (N) 14–38м" or "ИПС гр. (N) ..."
                     String distStr = meta.minDist == meta.maxDist
                             ? (meta.minDist + "м")
                             : (meta.minDist + "–" + meta.maxDist + "м");
-                    String groupTag = "Группа (" + members.size() + ") " + distStr;
+                    String groupTag = (meta.allDistant ? "ИПС гр. (" : "Группа (") + members.size() + ") " + distStr;
                     int tagW = font.width(groupTag);
                     graphics.text(font, groupTag, mx - tagW / 2, my - 1, textColor, true);
 
@@ -547,6 +640,7 @@ public final class SculkCompassHudRenderer {
         int maxDist = 0;
         float maxDecay = 0.0f;
         boolean anyFlashing = false;
+        boolean allDistant = true;
         List<String> ids = new ArrayList<>(members.size());
 
         for (TargetCandidate m : members) {
@@ -558,6 +652,7 @@ public final class SculkCompassHudRenderer {
             if (rd > maxDist) maxDist = rd;
             if (m.decayAlpha > maxDecay) maxDecay = m.decayAlpha;
             if (m.flashing) anyFlashing = true;
+            if (!m.isDistant) allDistant = false;
             ids.add(m.id);
         }
 
@@ -569,7 +664,7 @@ public final class SculkCompassHudRenderer {
         float centroidBearing = SoundTrackerManager.normalize360(
                 (float) Math.toDegrees(Math.atan2(sinSum, cosSum))
         );
-        return new ClusterMeta(clusterId, centroidBearing, minDist, maxDist, maxDecay, anyFlashing);
+        return new ClusterMeta(clusterId, centroidBearing, minDist, maxDist, maxDecay, anyFlashing, allDistant);
     }
 
     private static void syncClusterAnimations(
@@ -1159,6 +1254,39 @@ public final class SculkCompassHudRenderer {
         pose.popMatrix();
     }
 
+    public static void drawScreenFocusVignette(GuiGraphicsExtractor graphics, int width, int height, float strength) {
+        if (strength <= 0.005f || width <= 0 || height <= 0) {
+            return;
+        }
+        int bands = 7;
+        int maxEdgeX = Math.max(12, Math.round(width * 0.085f));
+        int maxEdgeY = Math.max(10, Math.round(height * 0.11f));
+
+        for (int i = 0; i < bands; i++) {
+            float t = 1.0f - (float) i / (float) bands;
+            int alpha = Math.round(strength * t * t * 62.0f);
+            if (alpha <= 0) continue;
+            int color = (alpha << 24) | 0x00072E3B;
+
+            int stripX = Math.max(2, maxEdgeX * (bands - i) / bands);
+            int stripY = Math.max(2, maxEdgeY * (bands - i) / bands);
+
+            graphics.fill(0, 0, width, stripY, color);
+            graphics.fill(0, height - stripY, width, height, color);
+            graphics.fill(0, stripY, stripX, height - stripY, color);
+            graphics.fill(width - stripX, stripY, width, height - stripY, color);
+        }
+
+        int rimAlpha = Math.round(strength * 72.0f);
+        if (rimAlpha > 0) {
+            int rim = (rimAlpha << 24) | 0x0022D3EE;
+            graphics.fill(0, 0, width, 1, rim);
+            graphics.fill(0, height - 1, width, height, rim);
+            graphics.fill(0, 0, 1, height, rim);
+            graphics.fill(width - 1, 0, width, height, rim);
+        }
+    }
+
     public record PreviewApproachAnim(
             float startBearing,
             float endBearing,
@@ -1180,6 +1308,7 @@ public final class SculkCompassHudRenderer {
             int hairColor,
             float decayAlpha,
             boolean flashing,
+            boolean isDistant,
             TrackedPlayer tracked
     ) {
     }
@@ -1190,7 +1319,8 @@ public final class SculkCompassHudRenderer {
             int minDist,
             int maxDist,
             float maxDecay,
-            boolean anyFlashing
+            boolean anyFlashing,
+            boolean allDistant
     ) {
     }
 

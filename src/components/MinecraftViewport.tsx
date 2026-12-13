@@ -8,7 +8,8 @@ import type {
 } from '../types/compass';
 import {
   computeEffectiveTiltDeg,
-  getEffectiveFov,
+  computeFocusEffectiveFov,
+  formatKeyCodeLabel,
   normalizeAngle360,
 } from '../utils/compassMath';
 import { HudEditorOverlay } from './HudEditorOverlay';
@@ -29,6 +30,9 @@ interface MinecraftViewportProps {
   activeSlot: number;
   onSelectSlot: (slot: number) => void;
   botsMoving: boolean;
+  focusProgress: number;
+  isSuperFocusActive: boolean;
+  onHoldSuperFocus: (held: boolean) => void;
   disablePointerLock?: boolean;
   isHudEditorOpen?: boolean;
   onCloseHudEditor?: () => void;
@@ -60,6 +64,9 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
   activeSlot,
   onSelectSlot,
   botsMoving,
+  focusProgress,
+  isSuperFocusActive,
+  onHoldSuperFocus,
   disablePointerLock = false,
   isHudEditorOpen = false,
   onCloseHudEditor,
@@ -90,8 +97,9 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
   const [isPointerLocked, setIsPointerLocked] = useState(false);
   const [thirdPerson, setThirdPerson] = useState(false);
 
-  const effectiveFov = getEffectiveFov(settings);
+  const effectiveFov = computeFocusEffectiveFov(settings, focusProgress);
   const effectiveTilt = computeEffectiveTiltDeg(settings, cameraPitch);
+  const focusKeyLabel = formatKeyCodeLabel(settings.superFocusKey);
 
   useEffect(() => {
     const handlePointerLockChange = () => {
@@ -129,10 +137,14 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disablePointerLock) return;
-    if ((e.target as HTMLElement).closest('button')) return;
+    if (e.target instanceof Element && e.target.closest('button')) return;
     if (document.pointerLockElement === viewportRef.current) return;
 
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic/expired pointer capture errors
+    }
     dragStateRef.current = {
       active: true,
       moved: false,
@@ -166,9 +178,15 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
     setIsDragging(false);
 
     // If user clicked the 3D scene cleanly (not clicking a HUD button), try native FPS Pointer Lock
-    if (wasClick && !disablePointerLock && !(e.target as HTMLElement).closest('button')) {
+    const clickedButton = e.target instanceof Element && Boolean(e.target.closest('button'));
+    if (wasClick && !disablePointerLock && !clickedButton) {
       try {
-        viewportRef.current?.requestPointerLock?.();
+        const lockPromise = viewportRef.current?.requestPointerLock?.() as unknown as Promise<void> | undefined;
+        if (lockPromise && typeof lockPromise.catch === 'function') {
+          lockPromise.catch(() => {
+            // Iframe sandbox / interrupted lock fallback: drag-to-look continues working seamlessly
+          });
+        }
       } catch {
         // Iframe sandbox fallback: drag-to-look continues working seamlessly
       }
@@ -182,7 +200,7 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`relative w-full h-full min-h-[560px] rounded-xl border border-[#22D3EE]/15 overflow-hidden select-none bg-[#060D14] ${
+      className={`relative flex-1 w-full min-h-[560px] rounded-xl border border-[#22D3EE]/15 overflow-hidden select-none bg-[#060D14] ${
         isPointerLocked ? 'cursor-none' : isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
@@ -197,22 +215,56 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
         ripples={ripples}
         settings={settings}
         botsMoving={botsMoving}
+        focusProgress={focusProgress}
       />
 
+      {/* Atmospheric Sculk Super-Concentration radial vignette */}
+      {focusProgress > 0.005 && (
+        <div
+          className="absolute inset-0 pointer-events-none z-[5] bg-[radial-gradient(circle_at_50%_50%,transparent_36%,rgba(4,18,26,0.42)_68%,rgba(2,10,16,0.86)_100%)] shadow-[inset_0_0_92px_rgba(20,184,166,0.28)]"
+          style={{ opacity: focusProgress }}
+        />
+      )}
+
       {/* Top unobtrusive camera hints & F5 / Pitch / Dynamic Tilt telemetry */}
-      <div className="absolute top-3.5 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-xs">
+      <div className="absolute top-3.5 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-xs">
         <div className="flex items-center gap-2 pointer-events-auto">
           <button
             type="button"
             onClick={() => setThirdPerson((v) => !v)}
-            className="font-mono text-[11px] text-[#67E8F9] bg-[#05090E]/85 hover:bg-[#0B1924] px-2.5 py-1 rounded border border-[#22D3EE]/25 transition-colors"
+            className="font-mono text-[11px] text-[#67E8F9] bg-[#05090E]/85 hover:bg-[#0B1924] px-2.5 py-1 rounded border border-[#22D3EE]/25 transition-colors whitespace-nowrap"
           >
             {thirdPerson ? 'Камера: F5 (3-е лицо)' : 'Камера: 1-е лицо'}
           </button>
-          <span className="hidden sm:inline font-mono text-[11px] text-[#88A9B7] bg-[#05090E]/80 px-2.5 py-1 rounded border border-[#22D3EE]/15">
+          {settings.superFocusEnabled && (
+            <button
+              type="button"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                try {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                } catch {
+                  // Ignore capture error
+                }
+                onHoldSuperFocus(true);
+              }}
+              onPointerUp={() => onHoldSuperFocus(false)}
+              onPointerCancel={() => onHoldSuperFocus(false)}
+              onLostPointerCapture={() => onHoldSuperFocus(false)}
+              title={`Удерживайте или зажмите клавишу ${focusKeyLabel} для режима супер-концентрации`}
+              className={`font-mono text-[11px] px-2.5 py-1 rounded border transition-colors whitespace-nowrap select-none ${
+                isSuperFocusActive
+                  ? 'bg-[#103848] border-[#22D3EE] text-[#E6F1F5] shadow-[0_0_16px_rgba(34,211,238,0.35)]'
+                  : 'bg-[#05090E]/85 hover:bg-[#0B1924] border-[#22D3EE]/25 text-[#67E8F9]'
+              }`}
+            >
+              Фокус [{focusKeyLabel}]
+            </button>
+          )}
+          <span className="hidden lg:inline font-mono text-[11px] text-[#88A9B7] bg-[#05090E]/80 px-2.5 py-1 rounded border border-[#22D3EE]/15">
             {isPointerLocked
-              ? 'FPS-обзор (ESC выход) · WASD + Shift + Space · K настройки'
-              : 'Клик по сцене (или тяните) · WASD + Space · K настройки'}
+              ? `FPS-обзор (ESC) · WASD · Удерж. ${focusKeyLabel} фокус · K настройки`
+              : `Клик по сцене (или тяните) · WASD · Удерж. ${focusKeyLabel} · K`}
           </span>
         </div>
         <div className="flex items-center gap-2 font-mono text-[11px] text-[#88A9B7] bg-[#05090E]/80 px-2.5 py-1 rounded border border-[#22D3EE]/15">
@@ -236,13 +288,21 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
             ({settings.tiltMode === 'dynamic' ? 'Динам.' : 'Ручн.'})
           </span>
           <span className="text-[#2B4654] hidden md:inline">·</span>
-          <span className="hidden md:inline">FOV {effectiveFov}°</span>
+          <span className="hidden md:inline tabular-nums">
+            FOV{' '}
+            <strong className={focusProgress > 0.05 ? 'text-[#22D3EE]' : 'text-[#D6CFBE]'}>
+              {Math.round(effectiveFov)}°
+            </strong>
+            {focusProgress > 0.05 && (
+              <span className="text-[#14B8A6]"> · ×3 ({settings.resetDistance * 3}м)</span>
+            )}
+          </span>
         </div>
       </div>
 
       {/* Minecraft Crosshair */}
       {!thirdPerson && (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-80">
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-80 z-10">
           <div className="relative w-4 h-4">
             <div className="absolute left-1/2 top-0 bottom-0 w-[2px] -translate-x-1/2 bg-[#D6CFBE]/85" />
             <div className="absolute top-1/2 left-0 right-0 h-[2px] -translate-y-1/2 bg-[#D6CFBE]/85" />
@@ -265,6 +325,7 @@ export const MinecraftViewport: React.FC<MinecraftViewportProps> = ({
             cameraPitch={cameraPitch}
             markers={markers}
             settings={settings}
+            focusProgress={focusProgress}
           />
         </div>
       )}

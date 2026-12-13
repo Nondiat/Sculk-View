@@ -1,6 +1,10 @@
 import React, { useRef, useState } from 'react';
 import type { AcousticRipple, BotPlayer, CompassSettings, ComputedMarker, PlayerPosition } from '../types/compass';
-import { computeBearingAndDistance, getCardinalPoints, getEffectiveFov } from '../utils/compassMath';
+import {
+  computeBearingAndDistance,
+  computeFocusEffectiveFov,
+  getCardinalPoints,
+} from '../utils/compassMath';
 
 interface TacticalArenaProps {
   selfPos: PlayerPosition;
@@ -16,10 +20,11 @@ interface TacticalArenaProps {
   onTriggerSound: (botId: string) => void;
   isAddingMode?: boolean;
   onPlaceBot?: (x: number, z: number) => void;
+  isSuperFocusActive?: boolean;
+  focusProgress?: number;
 }
 
 const ARENA_SIZE = 280;
-const ARENA_RADIUS_BLOCKS = 72; // Map edge = 72 blocks from world origin
 
 export const TacticalArena: React.FC<TacticalArenaProps> = ({
   selfPos,
@@ -35,14 +40,23 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
   onTriggerSound,
   isAddingMode = false,
   onPlaceBot,
+  isSuperFocusActive = false,
+  focusProgress = 0,
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [draggingBotId, setDraggingBotId] = useState<string | null>(null);
 
+  const hasFarBots = bots.some(
+    (b) => Math.hypot(b.x - selfPos.x, b.z - selfPos.z) >= settings.resetDistance - 2,
+  );
+  const arenaRadiusBlocks = isSuperFocusActive || focusProgress > 0.05 || hasFarBots ? 160 : 72;
+
   const center = ARENA_SIZE / 2;
-  const pxPerBlock = (ARENA_SIZE / 2 - 14) / ARENA_RADIUS_BLOCKS;
+  const pxPerBlock = (ARENA_SIZE / 2 - 14) / arenaRadiusBlocks;
   const markerByBot = new Map(markers.map((m) => [m.bot.id, m]));
-  const effectiveFov = getEffectiveFov(settings);
+  const effectiveFov = computeFocusEffectiveFov(settings, focusProgress);
+  const activeHearingRadius = settings.hearingRadius * (1 + 2 * focusProgress);
+  const activeResetDistance = settings.resetDistance * (1 + 2 * focusProgress);
 
   const toPx = (x: number, z: number) => ({
     cx: center + x * pxPerBlock,
@@ -59,7 +73,7 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
     const py = ((clientY - rect.top) / rect.height) * ARENA_SIZE;
     const rawX = (px - center) / pxPerBlock;
     const rawZ = (py - center) / pxPerBlock;
-    const maxCoord = ARENA_RADIUS_BLOCKS - 2;
+    const maxCoord = arenaRadiusBlocks - 4;
     return {
       x: Math.max(-maxCoord, Math.min(maxCoord, rawX)),
       z: Math.max(-maxCoord, Math.min(maxCoord, rawZ)),
@@ -79,7 +93,7 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
   // Build FOV wedge SVG path anchored at observer position
   const fovRad = (effectiveFov * Math.PI) / 180;
   const yawRad = ((cameraYaw - 90) * Math.PI) / 180;
-  const coneRadiusPx = ARENA_RADIUS_BLOCKS * pxPerBlock;
+  const coneRadiusPx = arenaRadiusBlocks * pxPerBlock;
   const leftAngle = yawRad - fovRad / 2;
   const rightAngle = yawRad + fovRad / 2;
   const x1 = selfPx.cx + Math.cos(leftAngle) * coneRadiusPx;
@@ -126,53 +140,84 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
           <line x1={10} y1={center} x2={ARENA_SIZE - 10} y2={center} stroke="#132634" strokeWidth="1" />
 
           <g clipPath="url(#arena-clip)">
-            {/* Hearing radius circle around player */}
+            {/* Base hearing radius circle */}
             <circle
               cx={selfPx.cx}
               cy={selfPx.cy}
               r={settings.hearingRadius * pxPerBlock}
               fill="none"
               stroke="#14B8A6"
-              strokeOpacity="0.38"
+              strokeOpacity={focusProgress > 0.05 ? 0.22 : 0.38}
               strokeDasharray="4 4"
-              strokeWidth="1.2"
+              strokeWidth="1.1"
             />
 
-            {/* 50+ blocks reset boundary around player */}
+            {/* Base reset boundary */}
             <circle
               cx={selfPx.cx}
               cy={selfPx.cy}
               r={settings.resetDistance * pxPerBlock}
               fill="none"
               stroke="#F59E0B"
-              strokeOpacity="0.45"
+              strokeOpacity={focusProgress > 0.05 ? 0.26 : 0.45}
               strokeDasharray="3 3"
-              strokeWidth="1.2"
+              strokeWidth="1.1"
             />
+
+            {/* Active 3x Super-Concentration rings */}
+            {focusProgress > 0.05 && (
+              <>
+                <circle
+                  cx={selfPx.cx}
+                  cy={selfPx.cy}
+                  r={activeHearingRadius * pxPerBlock}
+                  fill="none"
+                  stroke="#22D3EE"
+                  strokeOpacity={0.55 * focusProgress}
+                  strokeDasharray="4 3"
+                  strokeWidth="1.3"
+                />
+                <circle
+                  cx={selfPx.cx}
+                  cy={selfPx.cy}
+                  r={activeResetDistance * pxPerBlock}
+                  fill="none"
+                  stroke="#67E8F9"
+                  strokeOpacity={0.35 * focusProgress}
+                  strokeDasharray="2 3"
+                  strokeWidth="1.1"
+                />
+              </>
+            )}
 
             {/* Camera FOV Cone */}
             {settings.fovOcclusionEnabled && (
-              <path d={fovPath} fill="rgba(34, 211, 238, 0.14)" stroke="rgba(34, 211, 238, 0.4)" strokeWidth="1" />
+              <path
+                d={fovPath}
+                fill={focusProgress > 0.05 ? 'rgba(34, 211, 238, 0.20)' : 'rgba(34, 211, 238, 0.14)'}
+                stroke="rgba(34, 211, 238, 0.45)"
+                strokeWidth="1"
+              />
             )}
 
             {/* Radius labels */}
             <text
               x={selfPx.cx + 4}
-              y={Math.max(18, selfPx.cy - settings.hearingRadius * pxPerBlock + 10)}
+              y={Math.max(18, selfPx.cy - activeHearingRadius * pxPerBlock + 10)}
               fontSize="8.5"
               fontFamily="JetBrains Mono, monospace"
-              fill="#14B8A6"
+              fill={focusProgress > 0.05 ? '#22D3EE' : '#14B8A6'}
             >
-              Слух {settings.hearingRadius}м
+              Слух {Math.round(activeHearingRadius)}м
             </text>
             <text
               x={selfPx.cx + 4}
-              y={Math.max(14, selfPx.cy - settings.resetDistance * pxPerBlock - 4)}
+              y={Math.max(14, selfPx.cy - activeResetDistance * pxPerBlock - 4)}
               fontSize="8.5"
               fontFamily="JetBrains Mono, monospace"
-              fill="#F59E0B"
+              fill={focusProgress > 0.05 ? '#67E8F9' : '#F59E0B'}
             >
-              Сброс {settings.resetDistance}м
+              Сброс {Math.round(activeResetDistance)}м
             </text>
           </g>
 
@@ -234,7 +279,8 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
             const tracked = markerByBot.get(bot.id);
             const { distance } = computeBearingAndDistance(bot.x, bot.z, selfPos.x, selfPos.z);
             const isSelected = bot.id === selectedBotId;
-            const isOutOfReset = distance >= settings.resetDistance;
+            const isBeyondBaseReset = distance >= settings.resetDistance;
+            const isIpsActive = Boolean(tracked?.isAnonymousIps);
 
             return (
               <g
@@ -263,9 +309,9 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
                   cx={cx}
                   cy={cy}
                   r={6.5}
-                  fill={bot.color}
-                  fillOpacity={isOutOfReset ? 0.45 : 1}
-                  stroke={tracked ? '#FFFFFF' : '#05090E'}
+                  fill={isIpsActive ? '#0B2430' : bot.color}
+                  fillOpacity={isBeyondBaseReset && !isIpsActive ? 0.45 : 1}
+                  stroke={isIpsActive ? '#22D3EE' : tracked ? '#FFFFFF' : '#05090E'}
                   strokeWidth={tracked ? 1.8 : 1.5}
                 />
                 <text
@@ -274,9 +320,11 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
                   textAnchor="middle"
                   fontSize="9"
                   fontFamily="JetBrains Mono, monospace"
-                  fill={isOutOfReset ? '#94A3B8' : '#E2E8F0'}
+                  fill={isIpsActive ? '#67E8F9' : isBeyondBaseReset ? '#94A3B8' : '#E2E8F0'}
                 >
-                  {bot.name.split('_')[0]} ({Math.round(distance)}м)
+                  {isIpsActive
+                    ? `ИПС (${Math.round(distance)}м)`
+                    : `${bot.name.split('_')[0]} (${Math.round(distance)}м)`}
                 </text>
               </g>
             );
@@ -290,9 +338,10 @@ export const TacticalArena: React.FC<TacticalArenaProps> = ({
             Кликните в любую точку карты, чтобы поставить нового игрока.
           </span>
         ) : (
-          'Перетаскивайте игроков мышью. Двойной клик по игроку — издать звук.'
+          `Масштаб карты: ${arenaRadiusBlocks}м. Двойной клик по цели — издать звук.`
         )}
       </p>
     </div>
   );
 };
+

@@ -91,6 +91,12 @@ export interface CompassSettings {
   sculkSoundEnabled: boolean;
   /** Sculk cue volume (0.05 - 0.40, default 0.18 = 18%) */
   sculkSoundVolume: number;
+  /** Enable hold-to-focus Super-Concentration mode (-25% FOV, 3x hearing/reset range, anonymous IPS) */
+  superFocusEnabled: boolean;
+  /** KeyboardEvent.code for hold-to-focus Super-Concentration (default 'KeyG') */
+  superFocusKey: string;
+  /** Optional block-sound heartbeat (~25% volume) while Super-Concentration is held */
+  superFocusHeartbeatEnabled: boolean;
 }
 
 export interface ComputedMarker {
@@ -104,12 +110,16 @@ export interface ComputedMarker {
   fovAlpha: number;
   isFlashing: boolean;
   visibleOnCompass: boolean;
-  /** Opacity multiplier 0..1 from time-based slow decay after solidUntil */
+  /** Opacity multiplier 0..1 from time-based slow decay after solidUntil (combined with farFadeAlpha) */
   decayAlpha: number;
   /** True while still inside the 1-1.5 min full-visibility grace window */
   isInSolidWindow: boolean;
   remainingMs: number;
   solidRemainingMs: number;
+  /** True when target is beyond base resetDistance (>= 50m) and rendered as anonymous ИПС silhouette */
+  isAnonymousIps?: boolean;
+  /** Ease-In fade-out multiplier (0..1) for distant targets after releasing Super-Focus */
+  farFadeAlpha?: number;
 }
 
 export interface SingleCompassDisplayItem {
@@ -122,6 +132,7 @@ export interface SingleCompassDisplayItem {
   fovAlpha: number;
   decayAlpha: number;
   isFlashing: boolean;
+  isAnonymousIps?: boolean;
 }
 
 export interface GroupCompassDisplayItem {

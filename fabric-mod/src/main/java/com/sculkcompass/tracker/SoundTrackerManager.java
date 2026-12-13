@@ -1,6 +1,8 @@
 package com.sculkcompass.tracker;
 
+import com.sculkcompass.SculkCompassMod;
 import com.sculkcompass.config.SculkCompassConfig;
+import com.sculkcompass.sound.SculkFocusAudioManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -19,9 +21,17 @@ public final class SoundTrackerManager {
     private static final long MAX_SOLID_BUFFER_MS = 180_000L;
     private static final float FOV_EDGE_FEATHER_DEG = 6.0f;
     private static final float FADE_DURATION_SEC = 0.25f;
+    private static final float FOCUS_ENTER_SEC = 0.28f;
+    private static final float FOCUS_EXIT_SEC = 0.34f;
+    private static final long FAR_MARKER_FADE_MS = 2000L;
 
     private static final Map<UUID, TrackedPlayer> TRACKED = new ConcurrentHashMap<>();
     private static long lastFrameNanos = System.nanoTime();
+
+    private static boolean focusActive = false;
+    private static boolean wasFocusHeld = false;
+    private static float focusProgress = 0.0f;
+    private static long farFadeStartMs = 0L;
 
     private SoundTrackerManager() {
     }
@@ -32,6 +42,38 @@ public final class SoundTrackerManager {
 
     public static void clear() {
         TRACKED.clear();
+        focusActive = false;
+        wasFocusHeld = false;
+        focusProgress = 0.0f;
+        farFadeStartMs = 0L;
+        SculkFocusAudioManager.stopAll();
+    }
+
+    public static boolean isFocusActive() {
+        return focusActive;
+    }
+
+    public static float getFocusProgress() {
+        return focusProgress;
+    }
+
+    /**
+     * Returns [0..1] opacity for distant (>= resetDistance) markers:
+     * 1.0 while focusing, then 2.0s Ease-In (1 - t^3) fade-out upon release.
+     */
+    public static float getFarMarkerFadeAlpha(long nowMs) {
+        if (focusActive) {
+            return 1.0f;
+        }
+        if (farFadeStartMs == 0L) {
+            return 0.0f;
+        }
+        float t = Math.max(0.0f, Math.min(1.0f, (float) (nowMs - farFadeStartMs) / (float) FAR_MARKER_FADE_MS));
+        if (t >= 1.0f) {
+            farFadeStartMs = 0L;
+            return 0.0f;
+        }
+        return 1.0f - (t * t * t);
     }
 
     public static void onSoundAt(double x, double y, double z) {
@@ -70,7 +112,10 @@ public final class SoundTrackerManager {
                 nearestPlayer.getX() - self.getX(),
                 nearestPlayer.getZ() - self.getZ()
         );
-        if (distFromSelf > cfg.hearingRadius || distFromSelf >= cfg.resetDistance) {
+        double rangeMultiplier = focusActive ? 3.0 : 1.0;
+        double effectiveHearingRadius = cfg.hearingRadius * rangeMultiplier;
+        double effectiveResetDistance = cfg.resetDistance * rangeMultiplier;
+        if (distFromSelf > effectiveHearingRadius || distFromSelf >= effectiveResetDistance) {
             return;
         }
 
@@ -83,6 +128,11 @@ public final class SoundTrackerManager {
             // First detection or buffer expired: play directional Sculk click once & flash once
             if (cfg.sculkSoundEnabled) {
                 playDirectionalSculkCue(client, self, nearestPlayer.getX(), nearestPlayer.getZ(), cfg.sculkSoundVolume);
+                if (focusActive) {
+                    SculkFocusAudioManager.playSlowedFocusSculkCueAt(
+                            client, self, nearestPlayer.getX(), nearestPlayer.getZ()
+                    );
+                }
             }
 
             TrackedPlayer entry = existing != null
@@ -140,13 +190,44 @@ public final class SoundTrackerManager {
 
     public static void tick(Minecraft client) {
         if (client.level == null || client.player == null) {
-            TRACKED.clear();
+            clear();
             return;
         }
 
         SculkCompassConfig cfg = SculkCompassConfig.get();
         long nowMs = System.currentTimeMillis();
         AbstractClientPlayer self = client.player;
+
+        boolean inWorldNoGui = client.gui.screen() == null;
+        boolean holdingFocus = cfg.enabled
+                && cfg.superFocusEnabled
+                && inWorldNoGui
+                && SculkCompassMod.isSuperFocusKeyDown();
+
+        if (holdingFocus) {
+            focusActive = true;
+            farFadeStartMs = 0L;
+        } else {
+            if (wasFocusHeld) {
+                farFadeStartMs = nowMs;
+            }
+            focusActive = false;
+        }
+        wasFocusHeld = holdingFocus;
+
+        if (inWorldNoGui) {
+            SculkFocusAudioManager.update(
+                    client,
+                    holdingFocus,
+                    cfg.sculkSoundEnabled,
+                    cfg.superFocusHeartbeatEnabled,
+                    false
+            );
+        }
+
+        double allowedResetDistance = (holdingFocus || getFarMarkerFadeAlpha(nowMs) > 0.01f)
+                ? cfg.resetDistance * 3.0
+                : cfg.resetDistance;
 
         Iterator<Map.Entry<UUID, TrackedPlayer>> it = TRACKED.entrySet().iterator();
         while (it.hasNext()) {
@@ -167,7 +248,7 @@ public final class SoundTrackerManager {
             }
 
             double dist = Math.hypot(entry.lastX - self.getX(), entry.lastZ - self.getZ());
-            if (dist >= cfg.resetDistance) {
+            if (dist >= allowedResetDistance) {
                 it.remove();
             }
         }
@@ -178,10 +259,20 @@ public final class SoundTrackerManager {
         float dtSec = Math.min(0.1f, Math.max(0.0f, (nowNanos - lastFrameNanos) / 1_000_000_000.0f));
         lastFrameNanos = nowNanos;
 
+        if (focusActive) {
+            focusProgress = Math.min(1.0f, focusProgress + dtSec / FOCUS_ENTER_SEC);
+        } else {
+            focusProgress = Math.max(0.0f, focusProgress - dtSec / FOCUS_EXIT_SEC);
+        }
+
         SculkCompassConfig cfg = SculkCompassConfig.get();
-        float effectiveFov = cfg.autoFov
+        float baseFov = cfg.autoFov
                 ? client.options.fov().get().floatValue()
                 : cfg.manualFov;
+        float inv = 1.0f - focusProgress;
+        float easedFocus = 1.0f - inv * inv * inv;
+        float effectiveFov = baseFov * (1.0f - 0.25f * easedFocus);
+
         float halfFov = effectiveFov * 0.5f;
         float fadeInner = halfFov - FOV_EDGE_FEATHER_DEG * 0.5f;
         float fadeOuter = halfFov + FOV_EDGE_FEATHER_DEG * 0.5f;

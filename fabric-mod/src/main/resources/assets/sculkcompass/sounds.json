@@ -1,0 +1,30 @@
+{
+  "focus_beacon_ambient": {
+    "sounds": [
+      {
+        "name": "sculkcompass:focus_beacon_ambient",
+        "stream": false
+      }
+    ]
+  },
+  "focus_warden_heartbeat_1": {
+    "sounds": [
+      "sculkcompass:warden_heartbeat1"
+    ]
+  },
+  "focus_warden_heartbeat_2": {
+    "sounds": [
+      "sculkcompass:warden_heartbeat2"
+    ]
+  },
+  "focus_warden_heartbeat_3": {
+    "sounds": [
+      "sculkcompass:warden_heartbeat3"
+    ]
+  },
+  "focus_warden_heartbeat_4": {
+    "sounds": [
+      "sculkcompass:warden_heartbeat4"
+    ]
+  }
+}

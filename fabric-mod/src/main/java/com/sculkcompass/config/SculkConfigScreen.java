@@ -1,6 +1,8 @@
 package com.sculkcompass.config;
 
+import com.sculkcompass.SculkCompassMod;
 import com.sculkcompass.hud.SculkCompassHudRenderer;
+import com.sculkcompass.sound.SculkFocusAudioManager;
 import com.sculkcompass.tracker.SoundTrackerManager;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -10,6 +12,7 @@ import net.minecraft.network.chat.Component;
 
 public class SculkConfigScreen extends Screen {
     private static final int[] PREVIEW_MODES = {0, 2, 4, 6, 7, -1};
+    private static final long FAR_FADE_DURATION_MS = 2000L;
 
     private final Screen parent;
     private final SculkCompassConfig cfg;
@@ -22,6 +25,11 @@ public class SculkConfigScreen extends Screen {
     private SculkCompassHudRenderer.PreviewApproachAnim activeApproach = null;
     private long demoFlashUntilMs = 0L;
 
+    private boolean previewFocusActive = false;
+    private float previewFocusProgress = 0.0f;
+    private long previewFarFadeStartMs = 0L;
+    private long lastRenderNanos = System.nanoTime();
+
     private int leftX;
     private int leftW;
     private int rightX;
@@ -31,6 +39,7 @@ public class SculkConfigScreen extends Screen {
 
     private ConfigSlider pitchPreviewSlider;
     private Button previewModeBtn;
+    private Button previewFocusBtn;
 
     public SculkConfigScreen(Screen parent) {
         super(Component.literal("Sculk Compass 1.0+26.3 — Настройки"));
@@ -51,9 +60,9 @@ public class SculkConfigScreen extends Screen {
         int colGap = 6;
         int w = (this.leftW - colGap) / 2;
         int col2X = this.leftX + w + colGap;
-        int h = 18;
-        int row = 21;
-        int y = 34;
+        int h = 16;
+        int row = 18;
+        int y = 28;
 
         // LEFT COLUMN: All Mod Settings
         // Row 1: Mod enabled + Cardinal locale (ru / en / dual)
@@ -245,13 +254,35 @@ public class SculkConfigScreen extends Screen {
                 }
         ).bounds(col2X, y, w, h).build());
 
+        y += row;
+
+        // Row 10: Super-Concentration toggle + Warden Heartbeat toggle
+        addRenderableWidget(Button.builder(
+                Component.literal("Супер-фокус: " + (cfg.superFocusEnabled ? "ВКЛ" : "ВЫКЛ")),
+                btn -> {
+                    cfg.superFocusEnabled = !cfg.superFocusEnabled;
+                    if (!cfg.superFocusEnabled && previewFocusActive) {
+                        togglePreviewFocus(false);
+                    }
+                    btn.setMessage(Component.literal("Супер-фокус: " + (cfg.superFocusEnabled ? "ВКЛ" : "ВЫКЛ")));
+                }
+        ).bounds(leftX, y, w, h).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal("Сердцебиение: " + (cfg.superFocusHeartbeatEnabled ? "ВКЛ" : "ВЫКЛ")),
+                btn -> {
+                    cfg.superFocusHeartbeatEnabled = !cfg.superFocusHeartbeatEnabled;
+                    btn.setMessage(Component.literal("Сердцебиение: " + (cfg.superFocusHeartbeatEnabled ? "ВКЛ" : "ВЫКЛ")));
+                }
+        ).bounds(col2X, y, w, h).build());
+
         // RIGHT COLUMN: Live Interactive Compass Preview Stage + Preview Sliders
-        this.stageY = 34;
-        this.stageH = Math.max(84, this.height - 127);
+        this.stageY = 28;
+        this.stageH = Math.max(66, this.height - 134);
 
         int rGap = 5;
         int rHalfW = (this.rightW - rGap) / 2;
-        int pCtrlY = this.stageY + this.stageH + 5;
+        int pCtrlY = this.stageY + this.stageH + 4;
 
         // Preview Yaw & Pitch Sliders
         addRenderableWidget(new ConfigSlider(
@@ -274,7 +305,7 @@ public class SculkConfigScreen extends Screen {
                 }
         ));
 
-        int pBtnY1 = pCtrlY + 21;
+        int pBtnY1 = pCtrlY + 18;
         int thirdW = (this.rightW - rGap * 2) / 3;
 
         addRenderableWidget(Button.builder(
@@ -298,7 +329,7 @@ public class SculkConfigScreen extends Screen {
                 }
         ).bounds(rightX + (thirdW + rGap) * 2, pBtnY1, this.rightW - (thirdW + rGap) * 2, h).build());
 
-        int pBtnY2 = pBtnY1 + 21;
+        int pBtnY2 = pBtnY1 + 18;
         int quadW = (this.rightW - rGap * 3) / 4;
 
         addRenderableWidget(Button.builder(
@@ -321,25 +352,51 @@ public class SculkConfigScreen extends Screen {
                 btn -> setPreviewPitch(75.0f)
         ).bounds(rightX + (quadW + rGap) * 3, pBtnY2, this.rightW - (quadW + rGap) * 3, h).build());
 
+        int pBtnY3 = pBtnY2 + 18;
+        this.previewFocusBtn = addRenderableWidget(Button.builder(
+                Component.literal(getPreviewFocusButtonLabel()),
+                btn -> togglePreviewFocus(!previewFocusActive)
+        ).bounds(rightX, pBtnY3, this.rightW, h).build());
+
         // Bottom bar: "Редактор HUD" button + "Сохранить и закрыть" button
         addRenderableWidget(Button.builder(
                 Component.literal("Редактор HUD"),
                 btn -> {
+                    togglePreviewFocus(false);
+                    SculkFocusAudioManager.stopAll();
                     if (this.minecraft != null) {
                         this.minecraft.gui.setScreen(new HudEditorScreen(this));
                     }
                 }
-        ).bounds(leftX, this.height - 24, w, h).build());
+        ).bounds(leftX, this.height - 23, w, 18).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal("Сохранить и закрыть"),
-                btn -> {
-                    cfg.save();
-                    if (this.minecraft != null) {
-                        this.minecraft.gui.setScreen(this.parent);
-                    }
-                }
-        ).bounds(col2X, this.height - 24, w, h).build());
+                btn -> onClose()
+        ).bounds(col2X, this.height - 23, w, 18).build());
+    }
+
+    private void togglePreviewFocus(boolean nextActive) {
+        if (nextActive && !cfg.superFocusEnabled) {
+            return;
+        }
+        if (nextActive == previewFocusActive) {
+            return;
+        }
+        previewFocusActive = nextActive;
+        if (nextActive) {
+            previewFarFadeStartMs = 0L;
+        } else {
+            previewFarFadeStartMs = System.currentTimeMillis();
+        }
+        if (this.previewFocusBtn != null) {
+            this.previewFocusBtn.setMessage(Component.literal(getPreviewFocusButtonLabel()));
+        }
+    }
+
+    private String getPreviewFocusButtonLabel() {
+        String keyLabel = SculkCompassMod.getSuperFocusKeyName();
+        return "Тест ИПС [" + keyLabel + "]: " + (previewFocusActive ? "ВКЛ" : "ВЫКЛ");
     }
 
     private void triggerDirectionalJoin(boolean fromLeft) {
@@ -396,12 +453,34 @@ public class SculkConfigScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
+        long nowNanos = System.nanoTime();
+        float dtSec = Math.min(0.1f, Math.max(0.0f, (nowNanos - lastRenderNanos) / 1_000_000_000.0f));
+        lastRenderNanos = nowNanos;
+
+        if (previewFocusActive) {
+            previewFocusProgress = Math.min(1.0f, previewFocusProgress + dtSec / 0.28f);
+        } else {
+            previewFocusProgress = Math.max(0.0f, previewFocusProgress - dtSec / 0.34f);
+        }
+
+        if (this.minecraft != null) {
+            SculkFocusAudioManager.update(
+                    this.minecraft,
+                    previewFocusActive && cfg.superFocusEnabled,
+                    cfg.sculkSoundEnabled,
+                    cfg.superFocusHeartbeatEnabled,
+                    true
+            );
+        }
+
         // Header Title & Right Preview Title
-        graphics.text(this.font, this.title, this.leftX, 14, 0xFF22D3EE, true);
+        graphics.text(this.font, this.title, this.leftX, 13, 0xFF22D3EE, true);
 
         float effectiveTilt = cfg.computeEffectiveTiltDeg(previewPitch);
-        String previewHeader = String.format("Превью · %s · %.1f°", cfg.getQualityDisplay(), effectiveTilt);
-        graphics.text(this.font, previewHeader, this.rightX, 14, 0xFFD6CFBE, true);
+        String previewHeader = previewFocusActive
+                ? String.format("Превью · ИПС (3x) · %.1f°", effectiveTilt)
+                : String.format("Превью · %s · %.1f°", cfg.getQualityDisplay(), effectiveTilt);
+        graphics.text(this.font, previewHeader, this.rightX, 13, previewFocusActive ? 0xFF67E8F9 : 0xFFD6CFBE, true);
 
         // Right-side Live Compass Stage Box
         int x0 = this.rightX;
@@ -410,13 +489,26 @@ public class SculkConfigScreen extends Screen {
         int y1 = y0 + this.stageH;
 
         graphics.fill(x0, y0, x1, y1, 0xEA050B11);
-        graphics.fill(x0, y0, x1, y0 + 1, 0x6022D3EE);
-        graphics.fill(x0, y1 - 1, x1, y1, 0x6022D3EE);
-        graphics.fill(x0, y0, x0 + 1, y1, 0x6022D3EE);
-        graphics.fill(x1 - 1, y0, x1, y1, 0x6022D3EE);
+        int borderColor = previewFocusActive ? 0xB822D3EE : 0x6022D3EE;
+        graphics.fill(x0, y0, x1, y0 + 1, borderColor);
+        graphics.fill(x0, y1 - 1, x1, y1, borderColor);
+        graphics.fill(x0, y0, x0 + 1, y1, borderColor);
+        graphics.fill(x1 - 1, y0, x1, y1, borderColor);
 
         if (this.minecraft != null) {
             graphics.enableScissor(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
+
+            if (previewFocusProgress > 0.005f) {
+                float inv = 1.0f - previewFocusProgress;
+                float eased = 1.0f - inv * inv * inv;
+                int vAlpha = Math.round(eased * 44.0f);
+                int vColor = (vAlpha << 24) | 0x00072E3B;
+                int pad = Math.max(8, Math.round(this.stageH * 0.14f));
+                graphics.fill(x0 + 1, y0 + 1, x1 - 1, y0 + pad, vColor);
+                graphics.fill(x0 + 1, y1 - pad, x1 - 1, y1 - 1, vColor);
+                graphics.fill(x0 + 1, y0 + pad, x0 + pad, y1 - pad, vColor);
+                graphics.fill(x1 - pad, y0 + pad, x1 - 1, y1 - pad, vColor);
+            }
 
             float maxSafeScale = Math.min(cfg.scale, Math.max(0.65f, (this.rightW - 22.0f) / 210.0f));
             float cx = x0 + this.rightW * 0.5f;
@@ -425,6 +517,18 @@ public class SculkConfigScreen extends Screen {
             boolean demoFlashing = now < demoFlashUntilMs;
             int mode = PREVIEW_MODES[previewModeIndex];
             int effectiveClusterCount = customGroupCount != null ? customGroupCount : Math.max(0, mode);
+
+            float previewFarAlpha = 0.0f;
+            if (previewFocusActive) {
+                previewFarAlpha = 1.0f;
+            } else if (previewFarFadeStartMs > 0L) {
+                float t = Math.max(0.0f, Math.min(1.0f, (float) (now - previewFarFadeStartMs) / (float) FAR_FADE_DURATION_MS));
+                if (t < 1.0f) {
+                    previewFarAlpha = 1.0f - (t * t * t);
+                } else {
+                    previewFarFadeStartMs = 0L;
+                }
+            }
 
             SculkCompassHudRenderer.PreviewApproachAnim approachToPass =
                     (activeApproach != null && now < activeApproach.startTimeMs() + activeApproach.durationMs())
@@ -444,7 +548,9 @@ public class SculkConfigScreen extends Screen {
                     mode >= 0 || customGroupCount != null,
                     effectiveClusterCount,
                     demoFlashing,
-                    approachToPass
+                    approachToPass,
+                    previewFocusProgress,
+                    previewFarAlpha
             );
 
             graphics.disableScissor();
@@ -452,7 +558,15 @@ public class SculkConfigScreen extends Screen {
     }
 
     @Override
+    public void removed() {
+        SculkFocusAudioManager.stopAll();
+        super.removed();
+    }
+
+    @Override
     public void onClose() {
+        previewFocusActive = false;
+        SculkFocusAudioManager.stopAll();
         cfg.save();
         if (this.minecraft != null) {
             this.minecraft.gui.setScreen(this.parent);

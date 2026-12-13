@@ -31,8 +31,77 @@ export const CLUSTER_THRESHOLD_DEG = 5.0;
 export const DEFAULT_HUD_X = 0.5;
 export const DEFAULT_HUD_Y = 0.74;
 
+/** Super-Concentration constants: -25% FOV, 3x range, 2.0s Ease-In fade-out */
+export const SUPER_FOCUS_FOV_FACTOR = 0.75;
+export const SUPER_FOCUS_RANGE_MULT = 3;
+export const SUPER_FOCUS_FADE_OUT_MS = 2000;
+
+export interface SuperFocusContext {
+  /** Smooth 0..1 visual transition progress */
+  focusProgress: number;
+  /** True while Super-Concentration is enabled and actively held */
+  isHeld: boolean;
+  /** Elapsed ms since focus release (null when held or idle) */
+  farFadeElapsedMs: number | null;
+}
+
 export function getEffectiveFov(settings: CompassSettings): number {
   return settings.fovMode === 'auto' ? settings.gameClientFov : settings.manualFov;
+}
+
+/** Smoothly zooms effective FOV down by 25% when focusProgress approaches 1.0 */
+export function computeFocusEffectiveFov(settings: CompassSettings, focusProgress = 0): number {
+  const baseFov = getEffectiveFov(settings);
+  const clamped = Math.max(0, Math.min(1, focusProgress));
+  return baseFov * (1 - (1 - SUPER_FOCUS_FOV_FACTOR) * clamped);
+}
+
+/** Ease-In fade-out curve (alpha = 1 - t^3): starts gently and accelerates smoothly to 0 over durationMs */
+export function computeEaseInFadeMultiplier(
+  elapsedMs: number | null,
+  durationMs = SUPER_FOCUS_FADE_OUT_MS,
+): number {
+  if (elapsedMs === null || elapsedMs < 0) return 0;
+  const t = Math.max(0, Math.min(1, elapsedMs / Math.max(1, durationMs)));
+  return Math.max(0, 1 - Math.pow(t, 3));
+}
+
+export function formatKeyCodeLabel(code: string): string {
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  if (code.startsWith('Numpad')) return `Num${code.slice(6)}`;
+  const map: Record<string, string> = {
+    Space: 'Space',
+    ShiftLeft: 'LShift',
+    ShiftRight: 'RShift',
+    ControlLeft: 'LCtrl',
+    ControlRight: 'RCtrl',
+    AltLeft: 'LAlt',
+    AltRight: 'RAlt',
+    Tab: 'Tab',
+    CapsLock: 'Caps',
+    Backquote: '~',
+    Minus: '-',
+    Equal: '=',
+  };
+  return map[code] ?? code;
+}
+
+export function easeInCubic(t: number): number {
+  const clamped = Math.max(0, Math.min(1, t));
+  return clamped * clamped * clamped;
+}
+
+export function easeOutCubic(t: number): number {
+  const clamped = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - clamped, 3);
+}
+
+export function easeInOutCubic(t: number): number {
+  const clamped = Math.max(0, Math.min(1, t));
+  return clamped < 0.5
+    ? 4 * clamped * clamped * clamped
+    : 1 - Math.pow(-2 * clamped + 2, 3) / 2;
 }
 
 /**
@@ -143,10 +212,13 @@ export function computeMarkers(
   settings: CompassSettings,
   selfX = 0,
   selfZ = 0,
+  focusCtx?: SuperFocusContext,
 ): ComputedMarker[] {
   const result: ComputedMarker[] = [];
-  const effectiveFov = getEffectiveFov(settings);
+  const focusProgress = focusCtx?.focusProgress ?? 0;
+  const effectiveFov = computeFocusEffectiveFov(settings, focusProgress);
   const halfFov = effectiveFov / 2;
+  const maxFocusResetDistance = settings.resetDistance * SUPER_FOCUS_RANGE_MULT;
 
   for (const bot of bots) {
     const record = detections[bot.id];
@@ -154,20 +226,38 @@ export function computeMarkers(
 
     const { bearing, distance } = computeBearingAndDistance(bot.x, bot.z, selfX, selfZ);
     const remainingMs = record.expiresAt - simTime;
-    if (remainingMs <= 0 || distance >= settings.resetDistance) {
+    if (remainingMs <= 0 || distance >= maxFocusResetDistance) {
       continue;
+    }
+
+    const isDistantTarget = distance >= settings.resetDistance;
+    let farFadeAlpha = 1;
+
+    if (isDistantTarget) {
+      if (!focusCtx) {
+        continue;
+      }
+      if (focusCtx.isHeld) {
+        farFadeAlpha = 1;
+      } else {
+        farFadeAlpha = computeEaseInFadeMultiplier(focusCtx.farFadeElapsedMs);
+      }
+      if (farFadeAlpha <= 0.01) {
+        continue;
+      }
     }
 
     const solidRemainingMs = Math.max(0, record.solidUntil - simTime);
     const isInSolidWindow = solidRemainingMs > 0;
-    let decayAlpha = 1;
+    let timeDecayAlpha = 1;
 
     if (!isInSolidWindow) {
       const fadeSpan = Math.max(1, record.expiresAt - record.solidUntil);
       const fadeElapsed = simTime - record.solidUntil;
-      decayAlpha = Math.max(0, Math.min(1, 1 - fadeElapsed / fadeSpan));
+      timeDecayAlpha = Math.max(0, Math.min(1, 1 - fadeElapsed / fadeSpan));
     }
 
+    const decayAlpha = timeDecayAlpha * farFadeAlpha;
     if (decayAlpha <= 0.01) {
       continue;
     }
@@ -193,6 +283,8 @@ export function computeMarkers(
       isInSolidWindow,
       remainingMs,
       solidRemainingMs,
+      isAnonymousIps: isDistantTarget,
+      farFadeAlpha,
     });
   }
 
@@ -209,6 +301,7 @@ export function clusterCompassMarkers(
   cameraYaw: number,
   settings: CompassSettings,
   thresholdDeg = CLUSTER_THRESHOLD_DEG,
+  focusProgress = 0,
 ): CompassDisplayItem[] {
   const active = markers
     .filter((m) => m.decayAlpha > 0.01)
@@ -250,7 +343,7 @@ export function clusterCompassMarkers(
     }
   }
 
-  const effectiveFov = getEffectiveFov(settings);
+  const effectiveFov = computeFocusEffectiveFov(settings, focusProgress);
   const displayItems: CompassDisplayItem[] = [];
 
   for (const members of groups) {
@@ -267,6 +360,7 @@ export function clusterCompassMarkers(
         fovAlpha: m.fovAlpha,
         decayAlpha: m.decayAlpha,
         isFlashing: m.isFlashing,
+        isAnonymousIps: m.isAnonymousIps,
       });
       continue;
     }

@@ -34,6 +34,7 @@ import {
   computeBearingAndDistance,
   computeEffectiveTiltDeg,
   formatCountdown,
+  formatKeyCodeLabel,
   getEffectiveFov,
   normalizeAngle360,
 } from '../utils/compassMath';
@@ -57,6 +58,7 @@ interface InspectorPanelProps {
   onSelectBot: (botId: string) => void;
   onMoveBot: (botId: string, x: number, z: number) => void;
   onAddBot: (x?: number, z?: number) => void;
+  onAddFarBot: () => void;
   onRemoveBot: (botId: string) => void;
   onTriggerSound: (botId: string, kind?: SoundKind) => void;
   onClusterBots: () => void;
@@ -68,6 +70,9 @@ interface InspectorPanelProps {
   onToggleBotsMoving: () => void;
   autoFootsteps: boolean;
   onToggleAutoFootsteps: () => void;
+  focusProgress: number;
+  isSuperFocusActive: boolean;
+  onHoldSuperFocus: (held: boolean) => void;
   onClose?: () => void;
 }
 
@@ -99,6 +104,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onSelectBot,
   onMoveBot,
   onAddBot,
+  onAddFarBot,
   onRemoveBot,
   onTriggerSound,
   onClusterBots,
@@ -110,6 +116,9 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onToggleBotsMoving,
   autoFootsteps,
   onToggleAutoFootsteps,
+  focusProgress,
+  isSuperFocusActive,
+  onHoldSuperFocus,
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<InspectorTab>('arena');
@@ -117,6 +126,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   const markerMap = new Map(markers.map((m) => [m.bot.id, m]));
   const effectiveFov = getEffectiveFov(settings);
   const effectiveTilt = computeEffectiveTiltDeg(settings, cameraPitch);
+  const focusKeyLabel = formatKeyCodeLabel(settings.superFocusKey);
 
   return (
     <aside className="w-full h-full flex flex-col bg-[#081018] border border-[#22D3EE]/25 rounded-xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
@@ -194,6 +204,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               onPlaceBot={(x, z) => {
                 onAddBot(x, z);
               }}
+              isSuperFocusActive={isSuperFocusActive}
+              focusProgress={focusProgress}
             />
 
             {/* Bot Movement Controls */}
@@ -225,11 +237,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={() => onAddBot()}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#0D2532] hover:bg-[#133548] border border-[#22D3EE]/35 text-xs font-semibold text-[#67E8F9] transition-colors"
+                className="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-[#0D2532] hover:bg-[#133548] border border-[#22D3EE]/35 text-xs font-semibold text-[#67E8F9] transition-colors whitespace-nowrap"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>+ Игрок</span>
@@ -237,8 +249,18 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
               <button
                 type="button"
+                onClick={onAddFarBot}
+                title="Поставить дальнюю цель (90–130м) для проверки режима ИПС"
+                className="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-[#0D2532] hover:bg-[#133548] border border-[#14B8A6]/40 text-xs font-semibold text-[#5EEAD4] transition-colors whitespace-nowrap"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>+ ИПС 110м</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setIsAddingOnMap((v) => !v)}
-                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                className={`flex items-center justify-center gap-1 py-2 px-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
                   isAddingOnMap
                     ? 'bg-[#123A4A] border-[#22D3EE] text-[#E6F1F5]'
                     : 'bg-[#0A1620] hover:bg-[#102230] border-[#1B3140] text-[#9AB5C1] hover:text-[#E2ECEF]'
@@ -249,14 +271,41 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={onClusterBots}
-              className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#0D2532] hover:bg-[#133548] border border-[#22D3EE]/35 text-xs font-semibold text-[#67E8F9] transition-colors"
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Собрать всех в сектор 5° ({bots.length})</span>
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onClusterBots}
+                className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-[#0D2532] hover:bg-[#133548] border border-[#22D3EE]/35 text-xs font-semibold text-[#67E8F9] transition-colors whitespace-nowrap"
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>В сектор 5° ({bots.length})</span>
+              </button>
+
+              {settings.superFocusEnabled && (
+                <button
+                  type="button"
+                  onPointerDown={(e) => {
+                    try {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                    } catch {
+                      // Ignore capture error
+                    }
+                    onHoldSuperFocus(true);
+                  }}
+                  onPointerUp={() => onHoldSuperFocus(false)}
+                  onPointerCancel={() => onHoldSuperFocus(false)}
+                  onLostPointerCapture={() => onHoldSuperFocus(false)}
+                  className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap select-none ${
+                    isSuperFocusActive
+                      ? 'bg-[#103848] border-[#22D3EE] text-[#E6F1F5]'
+                      : 'bg-[#0A1620] hover:bg-[#102230] border-[#22D3EE]/35 text-[#67E8F9]'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Удерж. [{focusKeyLabel}]</span>
+                </button>
+              )}
+            </div>
 
             {lastFeedback && (
               <div className="px-3 py-2 rounded-lg bg-[#0D1C27] border border-[#22D3EE]/25 text-xs text-[#A5E8F3]">
@@ -463,9 +512,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                               ) : (
                                 <span className="flex items-center gap-1 text-[#D6CFBE]">
                                   <EyeOff className="w-3 h-3 text-[#14B8A6]" />
-                                  {marker.isInSolidWindow
-                                    ? `100% (буфер ${formatCountdown(marker.solidRemainingMs)})`
-                                    : `Угасание ${Math.round(marker.decayAlpha * 100)}%`}
+                                  {marker.isAnonymousIps
+                                    ? `ИПС (${Math.round(marker.decayAlpha * 100)}%)`
+                                    : marker.isInSolidWindow
+                                      ? `100% (буфер ${formatCountdown(marker.solidRemainingMs)})`
+                                      : `Угасание ${Math.round(marker.decayAlpha * 100)}%`}
                                 </span>
                               )}
                             </span>

@@ -20,12 +20,20 @@ import type {
 import {
   DEFAULT_HUD_X,
   DEFAULT_HUD_Y,
+  SUPER_FOCUS_FADE_OUT_MS,
+  SUPER_FOCUS_RANGE_MULT,
   computeBearingAndDistance,
   computeMarkers,
+  easeOutCubic,
   normalizeAngle360,
   shortestSignedAngle,
 } from './utils/compassMath';
-import { playSculkSensorSound } from './utils/sculkAudio';
+import {
+  playSculkSensorSound,
+  playSuperFocusSculkEcho,
+  preloadSuperFocusAudio,
+  setSuperFocusAudioActive,
+} from './utils/sculkAudio';
 import { getGroundHeightAt } from './utils/terrainHeight';
 
 const INITIAL_BOTS: BotPlayer[] = [
@@ -65,6 +73,15 @@ const INITIAL_BOTS: BotPlayer[] = [
     z: -16,
     lastSoundKind: 'Еда',
   },
+  {
+    id: 'bot-5',
+    name: 'FarScout',
+    color: '#38BDF8',
+    hairColor: '#0369A1',
+    x: 78,
+    z: 80,
+    lastSoundKind: 'Шаги',
+  },
 ];
 
 const EXTRA_BOT_STYLES: { prefix: string; color: string; hairColor: string }[] = [
@@ -100,6 +117,9 @@ const DEFAULT_SETTINGS: CompassSettings = {
   fovOcclusionEnabled: true,
   sculkSoundEnabled: true,
   sculkSoundVolume: 0.18,
+  superFocusEnabled: true,
+  superFocusKey: 'KeyG',
+  superFocusHeartbeatEnabled: true,
 };
 
 const SOUND_KINDS: SoundKind[] = ['Шаги', 'Удар', 'Еда', 'Копание'];
@@ -137,6 +157,29 @@ export default function App() {
   const [returnToSettingsAfterHud, setReturnToSettingsAfterHud] = useState<boolean>(false);
   const [isArenaOpen, setIsArenaOpen] = useState<boolean>(false);
   const [isShaderBuilderOpen, setIsShaderBuilderOpen] = useState<boolean>(false);
+  const [isKeySuperFocusHeld, setIsKeySuperFocusHeld] = useState<boolean>(false);
+  const [isUiSuperFocusHeld, setIsUiSuperFocusHeld] = useState<boolean>(false);
+  const [focusProgress, setFocusProgress] = useState<number>(0);
+  const [farFadeElapsedMs, setFarFadeElapsedMs] = useState<number | null>(null);
+
+  const isSuperFocusActive =
+    settings.superFocusEnabled && (isKeySuperFocusHeld || isUiSuperFocusHeld);
+  const isSuperFocusActiveRef = useRef<boolean>(isSuperFocusActive);
+  isSuperFocusActiveRef.current = isSuperFocusActive;
+  const superFocusEnabledRef = useRef<boolean>(settings.superFocusEnabled);
+  superFocusEnabledRef.current = settings.superFocusEnabled;
+  const superFocusKeyRef = useRef<string>(settings.superFocusKey);
+  superFocusKeyRef.current = settings.superFocusKey;
+  const focusAnimRef = useRef<{
+    target: 0 | 1;
+    from: number;
+    u: number;
+  }>({ target: 0, from: 0, u: 1 });
+  const focusProgressRef = useRef<number>(0);
+  const farFadeStartSimTimeRef = useRef<number | null>(null);
+  const prevFocusActiveRef = useRef<boolean>(false);
+  const wasAppAudioActiveRef = useRef<boolean>(false);
+
   const isSettingsOpenRef = useRef<boolean>(false);
   isSettingsOpenRef.current = isSettingsOpen;
   const isHudEditorOpenRef = useRef<boolean>(false);
@@ -183,6 +226,9 @@ export default function App() {
   const selfPosRef = useRef(selfPos);
   selfPosRef.current = selfPos;
 
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+
   const selfVelYRef = useRef<number>(0);
   const pressedKeysRef = useRef<Set<string>>(new Set());
 
@@ -191,6 +237,7 @@ export default function App() {
     'bot-2': { headingRad: 2.1, speed: 4.2, nextStepAt: 2400 },
     'bot-3': { headingRad: 3.7, speed: 3.5, nextStepAt: 3600 },
     'bot-4': { headingRad: 5.2, speed: 4.0, nextStepAt: 4500 },
+    'bot-5': { headingRad: 2.7, speed: 3.6, nextStepAt: 2900 },
   });
 
   const [ripples, setRipples] = useState<AcousticRipple[]>([]);
@@ -210,19 +257,19 @@ export default function App() {
     setBots((prev) => prev.map((b) => (b.id === botId ? { ...b, x, z } : b)));
   }, []);
 
-  const nextBotSerialRef = useRef<number>(5);
+  const nextBotSerialRef = useRef<number>(6);
 
   const handleAddBot = useCallback(
     (customX?: number, customZ?: number) => {
       const serial = nextBotSerialRef.current++;
-      const style = EXTRA_BOT_STYLES[(serial - 5) % EXTRA_BOT_STYLES.length];
+      const style = EXTRA_BOT_STYLES[(serial - 6) % EXTRA_BOT_STYLES.length];
       const curSelf = selfPosRef.current;
 
       let spawnX: number;
       let spawnZ: number;
       if (customX !== undefined && customZ !== undefined) {
-        spawnX = Math.max(-68, Math.min(68, customX));
-        spawnZ = Math.max(-68, Math.min(68, customZ));
+        spawnX = Math.max(-156, Math.min(156, customX));
+        spawnZ = Math.max(-156, Math.min(156, customZ));
       } else {
         // Spawn behind/to the side of observer within hearing range so it shows immediately on the compass
         const spreadDeg = ((serial * 47) % 180) + 95;
@@ -258,7 +305,10 @@ export default function App() {
       const nowSim = simTimeRef.current;
       const { distance, bearing } = computeBearingAndDistance(spawnX, spawnZ, curSelf.x, curSelf.z);
       const deltaYaw = shortestSignedAngle(bearing, cameraYawRef.current);
-      const heard = distance <= settings.hearingRadius && distance < settings.resetDistance;
+      const rangeMult = isSuperFocusActiveRef.current ? SUPER_FOCUS_RANGE_MULT : 1;
+      const heard =
+        distance <= settings.hearingRadius * rangeMult &&
+        distance < settings.resetDistance * rangeMult;
 
       setRipples((prev) => [
         ...prev,
@@ -275,6 +325,9 @@ export default function App() {
       if (heard) {
         if (settings.enabled && settings.sculkSoundEnabled) {
           playSculkSensorSound(deltaYaw, settings.sculkSoundVolume);
+          if (isSuperFocusActiveRef.current) {
+            window.setTimeout(() => playSuperFocusSculkEcho(deltaYaw), 115);
+          }
         }
         const nextExpiresAt = nowSim + settings.retentionMinutes * 60_000;
         const nextSolidUntil = Math.min(nextExpiresAt, nowSim + INITIAL_SOLID_WINDOW_MS);
@@ -291,8 +344,11 @@ export default function App() {
         }));
       }
 
+      const isDistant = distance >= settings.resetDistance;
       setLastFeedback(
-        `Добавлен игрок ${newBot.name} (${Math.round(distance)}м)${heard ? ' — замечен на компасе.' : ' — вне слуха.'}`,
+        isDistant
+          ? `Добавлена дальняя цель ${newBot.name} (${Math.round(distance)}м) — зажмите фокус, чтобы увидеть метку «ИПС».`
+          : `Добавлен игрок ${newBot.name} (${Math.round(distance)}м)${heard ? ' — замечен на компасе.' : ' — вне слуха.'}`,
       );
     },
     [
@@ -305,6 +361,18 @@ export default function App() {
       settings.sculkSoundVolume,
     ],
   );
+
+  const handleAddFarBot = useCallback(() => {
+    const curSelf = selfPosRef.current;
+    const spreadDeg = ((nextBotSerialRef.current * 53) % 160) + 100;
+    const bearingRad = (normalizeAngle360(cameraYawRef.current + spreadDeg) * Math.PI) / 180;
+    const minFar = Math.max(settings.resetDistance + 12, 85);
+    const maxFar = Math.max(minFar + 10, settings.hearingRadius * SUPER_FOCUS_RANGE_MULT - 8);
+    const dist = minFar + ((nextBotSerialRef.current * 11) % Math.max(8, maxFar - minFar));
+    const spawnX = Math.max(-145, Math.min(145, curSelf.x + Math.sin(bearingRad) * dist));
+    const spawnZ = Math.max(-145, Math.min(145, curSelf.z - Math.cos(bearingRad) * dist));
+    handleAddBot(spawnX, spawnZ);
+  }, [handleAddBot, settings.hearingRadius, settings.resetDistance]);
 
   const handleRemoveBot = useCallback((botId: string) => {
     if (botsRef.current.length <= 1) return;
@@ -339,7 +407,10 @@ export default function App() {
       const curSelf = selfPosRef.current;
       const { distance, bearing } = computeBearingAndDistance(bot.x, bot.z, curSelf.x, curSelf.z);
       const deltaYaw = shortestSignedAngle(bearing, cameraYawRef.current);
-      const heard = distance <= settings.hearingRadius && distance < settings.resetDistance;
+      const rangeMult = isSuperFocusActiveRef.current ? SUPER_FOCUS_RANGE_MULT : 1;
+      const effectiveHearing = settings.hearingRadius * rangeMult;
+      const effectiveReset = settings.resetDistance * rangeMult;
+      const heard = distance <= effectiveHearing && distance < effectiveReset;
 
       setRipples((prev) => [
         ...prev,
@@ -359,7 +430,7 @@ export default function App() {
 
       if (!heard) {
         setLastFeedback(
-          `${bot.name} издал звук (${soundKind}) на ${Math.round(distance)}м — вне радиуса слышимости (${settings.hearingRadius}м).`,
+          `${bot.name} издал звук (${soundKind}) на ${Math.round(distance)}м — вне радиуса слышимости (${effectiveHearing}м).`,
         );
         return;
       }
@@ -367,11 +438,16 @@ export default function App() {
       const existing = detectionsRef.current[botId];
       // Buffer is considered active while simTime < existing.solidUntil
       const isBufferActive = Boolean(existing && nowSim < existing.solidUntil);
+      const isDistant = distance >= settings.resetDistance;
+      const displayWho = isDistant ? 'ИПС' : bot.name;
 
       if (!isBufferActive) {
         // Play directional Sculk-sensor cue and flash ONCE only when buffer wasn't active (or had ended)
         if (settings.enabled && settings.sculkSoundEnabled) {
           playSculkSensorSound(deltaYaw, settings.sculkSoundVolume);
+          if (isSuperFocusActiveRef.current) {
+            window.setTimeout(() => playSuperFocusSculkEcho(deltaYaw), 115);
+          }
         }
 
         const nextExpiresAt = nowSim + settings.retentionMinutes * 60_000;
@@ -390,7 +466,7 @@ export default function App() {
         }));
 
         setLastFeedback(
-          `${bot.name}: «${soundKind}» (${Math.round(distance)}м, ${Math.round(bearing)}°) — 1x мигание и звук скалка.`,
+          `${displayWho}: «${soundKind}» (${Math.round(distance)}м, ${Math.round(bearing)}°) — 1x мигание и звук скалка.`,
         );
       } else {
         // Buffer is still active: extend buffer quietly WITHOUT flashing or replaying Sculk sound
@@ -415,7 +491,7 @@ export default function App() {
         });
 
         setLastFeedback(
-          `${bot.name}: «${soundKind}» в активном буфере — без повторного мигания и скалк-звука.`,
+          `${displayWho}: «${soundKind}» в активном буфере — без повторного мигания и скалк-звука.`,
         );
       }
     },
@@ -433,10 +509,80 @@ export default function App() {
   const handleTriggerSoundRef = useRef(handleTriggerSound);
   handleTriggerSoundRef.current = handleTriggerSound;
 
-  // Unified 60fps simulation loop: Minecraft walking/jumping/look + 50ms bot patrol & acoustic clock
+  // Handle Super-Focus activation/release transitions (far acoustic echo + 2.0s Ease-In fade window)
+  useEffect(() => {
+    const wasActive = prevFocusActiveRef.current;
+    prevFocusActiveRef.current = isSuperFocusActive;
+
+    if (!wasActive && isSuperFocusActive) {
+      farFadeStartSimTimeRef.current = null;
+      setFarFadeElapsedMs(null);
+
+      // Tune in on distant players (50-150m) that don't yet have an active detection
+      const curSelf = selfPosRef.current;
+      const curSettings = settingsRef.current;
+      const maxFocusHearing = curSettings.hearingRadius * SUPER_FOCUS_RANGE_MULT;
+      const maxFocusReset = curSettings.resetDistance * SUPER_FOCUS_RANGE_MULT;
+
+      for (const bot of botsRef.current) {
+        if (detectionsRef.current[bot.id]) continue;
+        const { distance } = computeBearingAndDistance(bot.x, bot.z, curSelf.x, curSelf.z);
+        if (
+          distance >= curSettings.resetDistance &&
+          distance <= maxFocusHearing &&
+          distance < maxFocusReset
+        ) {
+          handleTriggerSoundRef.current(bot.id, 'Шаги');
+        }
+      }
+    } else if (wasActive && !isSuperFocusActive) {
+      farFadeStartSimTimeRef.current = simTimeRef.current;
+      setFarFadeElapsedMs(0);
+    }
+  }, [isSuperFocusActive]);
+
+  // Sync Super-Concentration Web Audio layers (slowed 0.5-pitch sculk, quiet focus tone, optional block heartbeat)
+  useEffect(() => {
+    const appAudioActive = settings.enabled && isSuperFocusActive && !isSettingsOpen;
+    if (appAudioActive) {
+      wasAppAudioActiveRef.current = true;
+      setSuperFocusAudioActive(true, {
+        sculkEnabled: settings.sculkSoundEnabled,
+        heartbeatEnabled: settings.superFocusHeartbeatEnabled,
+      });
+    } else if (wasAppAudioActiveRef.current) {
+      wasAppAudioActiveRef.current = false;
+      setSuperFocusAudioActive(false, {
+        sculkEnabled: settings.sculkSoundEnabled,
+        heartbeatEnabled: settings.superFocusHeartbeatEnabled,
+      });
+    }
+  }, [
+    settings.enabled,
+    isSuperFocusActive,
+    isSettingsOpen,
+    settings.sculkSoundEnabled,
+    settings.superFocusHeartbeatEnabled,
+  ]);
+
+  useEffect(() => {
+    preloadSuperFocusAudio();
+    return () => {
+      if (wasAppAudioActiveRef.current) {
+        wasAppAudioActiveRef.current = false;
+        setSuperFocusAudioActive(false, {
+          sculkEnabled: false,
+          heartbeatEnabled: false,
+        });
+      }
+    };
+  }, []);
+
+  // Unified 60fps simulation loop: Minecraft walking/jumping/look + Super-Focus easing + bot patrol & acoustic clock
   useEffect(() => {
     let lastReal = performance.now();
     let simSyncAccum = 0;
+    let lastSyncedFocusP = focusProgressRef.current;
     let rafId = 0;
     let disposed = false;
 
@@ -449,6 +595,39 @@ export default function App() {
 
       simTimeRef.current += dtMs;
       simSyncAccum += dtMs;
+
+      // 0) Separate animation curves: ease-out on hold/press (0->1), ease-in on release (1->0)
+      const targetFocus: 0 | 1 = isSuperFocusActiveRef.current ? 1 : 0;
+      const anim = focusAnimRef.current;
+      if (anim.target !== targetFocus) {
+        anim.target = targetFocus;
+        anim.from = focusProgressRef.current;
+        anim.u = 0;
+      }
+
+      if (anim.u < 1) {
+        const durationSec = anim.target === 1 ? 0.28 : 0.34;
+        anim.u = Math.min(1, anim.u + dtSec / durationSec);
+        const nextFocus =
+          anim.target === 1
+            ? anim.from + (1 - anim.from) * easeOutCubic(anim.u)
+            : anim.from * (1 - easeOutCubic(anim.u));
+        focusProgressRef.current = nextFocus;
+        if (Math.abs(nextFocus - lastSyncedFocusP) > 0.001 || anim.u === 1) {
+          lastSyncedFocusP = nextFocus;
+          setFocusProgress(nextFocus);
+        }
+      }
+
+      if (farFadeStartSimTimeRef.current !== null) {
+        const elapsed = Math.max(0, simTimeRef.current - farFadeStartSimTimeRef.current);
+        if (elapsed >= SUPER_FOCUS_FADE_OUT_MS + 35) {
+          farFadeStartSimTimeRef.current = null;
+          setFarFadeElapsedMs(null);
+        } else {
+          setFarFadeElapsedMs(elapsed);
+        }
+      }
 
       // 1) Keyboard look (Arrow keys)
       const keys = pressedKeysRef.current;
@@ -557,14 +736,15 @@ export default function App() {
               let bz = bot.z + Math.sin(motion.headingRad) * motion.speed * botDtSec;
               const dist = Math.hypot(bx, bz);
 
+              const maxPatrolDist = Math.hypot(bot.x, bot.z) > 65 ? 142 : 54;
               if (dist < 9) {
                 motion.headingRad = Math.atan2(bz, bx);
                 bx = Math.cos(motion.headingRad) * 9.2;
                 bz = Math.sin(motion.headingRad) * 9.2;
-              } else if (dist > 54) {
+              } else if (dist > maxPatrolDist) {
                 motion.headingRad = Math.atan2(-bz, -bx) + (Math.random() - 0.5) * 0.6;
-                bx = (bx / dist) * 53.5;
-                bz = (bz / dist) * 53.5;
+                bx = (bx / dist) * (maxPatrolDist - 0.5);
+                bz = (bz / dist) * (maxPatrolDist - 0.5);
               }
 
               if (autoFootsteps && nextSimTime >= motion.nextStepAt) {
@@ -593,8 +773,14 @@ export default function App() {
     };
   }, [botsMoving, autoFootsteps]);
 
-  // Purge detections if bot moved beyond resetDistance (50+ blocks) from player or 10-min timer expired
+  // Purge detections if bot moved beyond active resetDistance (50m normal, 150m during Super-Focus + 2s Ease-In fade)
   useEffect(() => {
+    const keepFarDetections =
+      isSuperFocusActive || (farFadeElapsedMs !== null && farFadeElapsedMs < SUPER_FOCUS_FADE_OUT_MS);
+    const activeResetBoundary = keepFarDetections
+      ? settings.resetDistance * SUPER_FOCUS_RANGE_MULT
+      : settings.resetDistance;
+
     setDetections((prev) => {
       let changed = false;
       const next: Record<string, DetectionRecord> = {};
@@ -606,7 +792,7 @@ export default function App() {
           continue;
         }
         const { distance } = computeBearingAndDistance(bot.x, bot.z, selfPos.x, selfPos.z);
-        if (distance >= settings.resetDistance || simTime >= rec.expiresAt) {
+        if (distance >= activeResetBoundary || simTime >= rec.expiresAt) {
           changed = true;
           continue;
         }
@@ -615,11 +801,13 @@ export default function App() {
 
       return changed ? next : prev;
     });
-  }, [bots, simTime, settings.resetDistance, selfPos.x, selfPos.z]);
+  }, [bots, simTime, settings.resetDistance, selfPos.x, selfPos.z, isSuperFocusActive, farFadeElapsedMs]);
 
   useEffect(() => {
     if (isSettingsOpen || isShaderBuilderOpen || isHudEditorOpen) {
       pressedKeysRef.current.clear();
+      setIsKeySuperFocusHeld(false);
+      setIsUiSuperFocusHeld(false);
     }
   }, [isSettingsOpen, isShaderBuilderOpen, isHudEditorOpen]);
 
@@ -670,6 +858,14 @@ export default function App() {
 
       if (isSettingsOpenRef.current || isShaderBuilderOpenRef.current || isHudEditorOpenRef.current) return;
 
+      if (superFocusEnabledRef.current && e.code === superFocusKeyRef.current) {
+        e.preventDefault();
+        if (!e.repeat) {
+          setIsKeySuperFocusHeld(true);
+        }
+        return;
+      }
+
       if (e.key >= '1' && e.key <= '9') {
         setActiveSlot(Number(e.key) - 1);
         return;
@@ -689,10 +885,15 @@ export default function App() {
 
     const handleKeyUp = (e: KeyboardEvent) => {
       pressedKeysRef.current.delete(e.code);
+      if (e.code === superFocusKeyRef.current) {
+        setIsKeySuperFocusHeld(false);
+      }
     };
 
     const handleBlur = () => {
       pressedKeysRef.current.clear();
+      setIsKeySuperFocusHeld(false);
+      setIsUiSuperFocusHeld(false);
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -706,9 +907,13 @@ export default function App() {
   }, []);
 
   const handleTriggerRandomSound = useCallback(() => {
+    const rangeMult = isSuperFocusActiveRef.current ? SUPER_FOCUS_RANGE_MULT : 1;
     const audibleBots = bots.filter((b) => {
       const { distance } = computeBearingAndDistance(b.x, b.z, selfPos.x, selfPos.z);
-      return distance <= settings.hearingRadius && distance < settings.resetDistance;
+      return (
+        distance <= settings.hearingRadius * rangeMult &&
+        distance < settings.resetDistance * rangeMult
+      );
     });
     const pool = audibleBots.length > 0 ? audibleBots : bots;
     const picked = pool[Math.floor(Math.random() * pool.length)];
@@ -788,8 +993,24 @@ export default function App() {
   }, [returnToSettingsAfterHud]);
 
   const computedMarkers = useMemo(
-    () => computeMarkers(bots, detections, cameraYaw, simTime, settings, selfPos.x, selfPos.z),
-    [bots, detections, cameraYaw, simTime, settings, selfPos.x, selfPos.z],
+    () =>
+      computeMarkers(bots, detections, cameraYaw, simTime, settings, selfPos.x, selfPos.z, {
+        focusProgress,
+        isHeld: isSuperFocusActive,
+        farFadeElapsedMs,
+      }),
+    [
+      bots,
+      detections,
+      cameraYaw,
+      simTime,
+      settings,
+      selfPos.x,
+      selfPos.z,
+      focusProgress,
+      isSuperFocusActive,
+      farFadeElapsedMs,
+    ],
   );
 
   return (
@@ -927,6 +1148,9 @@ export default function App() {
             activeSlot={activeSlot}
             onSelectSlot={setActiveSlot}
             botsMoving={botsMoving}
+            focusProgress={focusProgress}
+            isSuperFocusActive={isSuperFocusActive}
+            onHoldSuperFocus={setIsUiSuperFocusHeld}
             disablePointerLock={
               isSettingsOpen || isArenaOpen || isShaderBuilderOpen || isHudEditorOpen
             }
@@ -955,6 +1179,7 @@ export default function App() {
               onSelectBot={setSelectedBotId}
               onMoveBot={handleMoveBot}
               onAddBot={handleAddBot}
+              onAddFarBot={handleAddFarBot}
               onRemoveBot={handleRemoveBot}
               onTriggerSound={handleTriggerSound}
               onClusterBots={handleClusterBots}
@@ -966,6 +1191,9 @@ export default function App() {
               onToggleBotsMoving={() => setBotsMoving((v) => !v)}
               autoFootsteps={autoFootsteps}
               onToggleAutoFootsteps={() => setAutoFootsteps((v) => !v)}
+              focusProgress={focusProgress}
+              isSuperFocusActive={isSuperFocusActive}
+              onHoldSuperFocus={setIsUiSuperFocusHeld}
               onClose={() => setIsArenaOpen(false)}
             />
           </div>

@@ -44,7 +44,7 @@ export const HudEditorOverlay: React.FC<HudEditorOverlayProps> = ({
   if (!isOpen) return null;
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
+    if (e.target instanceof Element && e.target.closest('button')) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -53,7 +53,11 @@ export const HudEditorOverlay: React.FC<HudEditorOverlayProps> = ({
     const curPxY = rect.top + rect.height * settings.hudY;
     const dist = Math.hypot(e.clientX - curPxX, e.clientY - curPxY);
 
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture error
+    }
     dragRef.current = {
       active: true,
       grabOffsetX: dist <= 130 * settings.scale ? curPxX - e.clientX : 0,

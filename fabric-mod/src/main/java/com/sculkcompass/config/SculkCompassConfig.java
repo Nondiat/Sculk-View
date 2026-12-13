@@ -56,6 +56,10 @@ public class SculkCompassConfig {
     public boolean sculkSoundEnabled = true;
     public float sculkSoundVolume = 0.18f;
 
+    /** Super-Concentration (Супер-концентрация) mode & Warden heartbeat audio */
+    public boolean superFocusEnabled = true;
+    public boolean superFocusHeartbeatEnabled = true;
+
     public static SculkCompassConfig get() {
         if (instance == null) {
             instance = load();
@@ -104,6 +108,8 @@ public class SculkCompassConfig {
         this.fovOcclusionEnabled = true;
         this.sculkSoundEnabled = true;
         this.sculkSoundVolume = 0.18f;
+        this.superFocusEnabled = true;
+        this.superFocusHeartbeatEnabled = true;
     }
 
     public void resetHudPosition() {
