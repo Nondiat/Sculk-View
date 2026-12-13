@@ -80,7 +80,7 @@ public final class SculkCompassHudRenderer {
         int screenW = client.getWindow().getGuiScaledWidth();
         int screenH = client.getWindow().getGuiScaledHeight();
         if (focusProgress > 0.005f) {
-            drawScreenFocusVignette(graphics, screenW, screenH, easeOutCubic(focusProgress));
+            drawScreenFocusVignette(graphics, screenW, screenH, focusProgress);
         }
 
         float centerX = screenW * cfg.hudX;
@@ -239,7 +239,7 @@ public final class SculkCompassHudRenderer {
         float verticalFlatten = (float) Math.cos(Math.toRadians(effectiveTiltDeg));
         long nowMs = System.currentTimeMillis();
         String quality = cfg.qualityMode == null ? "standard" : cfg.qualityMode;
-        float easedFocus = easeOutCubic(focusProgress);
+        float easedFocus = Math.max(0.0f, Math.min(1.0f, focusProgress));
 
         boolean anyLiveFlashing = demoFlashing;
         if (!isPreview) {

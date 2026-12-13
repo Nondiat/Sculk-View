@@ -12,10 +12,8 @@ public class CameraMixin {
 
     @Inject(method = "calculateFov(F)F", at = @At("RETURN"), cancellable = true)
     private void sculkcompass$applySuperFocusFov(float baseFov, CallbackInfoReturnable<Float> cir) {
-        float progress = SoundTrackerManager.getFocusProgress();
-        if (progress > 0.001f) {
-            float inv = 1.0f - progress;
-            float eased = 1.0f - inv * inv * inv;
+        float eased = SoundTrackerManager.getFocusProgress();
+        if (eased > 0.001f) {
             cir.setReturnValue(cir.getReturnValue() * (1.0f - 0.25f * eased));
         }
     }

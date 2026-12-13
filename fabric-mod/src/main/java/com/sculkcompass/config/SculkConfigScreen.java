@@ -26,6 +26,9 @@ public class SculkConfigScreen extends Screen {
     private long demoFlashUntilMs = 0L;
 
     private boolean previewFocusActive = false;
+    private boolean previewFocusAnimTarget = false;
+    private float previewFocusAnimFrom = 0.0f;
+    private float previewFocusAnimU = 1.0f;
     private float previewFocusProgress = 0.0f;
     private long previewFarFadeStartMs = 0L;
     private long lastRenderNanos = System.nanoTime();
@@ -42,7 +45,7 @@ public class SculkConfigScreen extends Screen {
     private Button previewFocusBtn;
 
     public SculkConfigScreen(Screen parent) {
-        super(Component.literal("Sculk Compass 1.0+26.3 — Настройки"));
+        super(Component.literal("Sculk Compass 2.0+26.3 — Настройки"));
         this.parent = parent;
         this.cfg = SculkCompassConfig.get();
         SculkCompassHudRenderer.resetPreviewAnimations();
@@ -457,10 +460,19 @@ public class SculkConfigScreen extends Screen {
         float dtSec = Math.min(0.1f, Math.max(0.0f, (nowNanos - lastRenderNanos) / 1_000_000_000.0f));
         lastRenderNanos = nowNanos;
 
-        if (previewFocusActive) {
-            previewFocusProgress = Math.min(1.0f, previewFocusProgress + dtSec / 0.28f);
-        } else {
-            previewFocusProgress = Math.max(0.0f, previewFocusProgress - dtSec / 0.34f);
+        if (previewFocusActive != previewFocusAnimTarget) {
+            previewFocusAnimTarget = previewFocusActive;
+            previewFocusAnimFrom = previewFocusProgress;
+            previewFocusAnimU = 0.0f;
+        }
+        if (previewFocusAnimU < 1.0f) {
+            float durationSec = previewFocusAnimTarget ? 0.28f : 0.34f;
+            previewFocusAnimU = Math.min(1.0f, previewFocusAnimU + dtSec / durationSec);
+            float inv = 1.0f - previewFocusAnimU;
+            float easeOut = 1.0f - inv * inv * inv;
+            previewFocusProgress = previewFocusAnimTarget
+                    ? previewFocusAnimFrom + (1.0f - previewFocusAnimFrom) * easeOut
+                    : previewFocusAnimFrom * (1.0f - easeOut);
         }
 
         if (this.minecraft != null) {
@@ -499,9 +511,7 @@ public class SculkConfigScreen extends Screen {
             graphics.enableScissor(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
 
             if (previewFocusProgress > 0.005f) {
-                float inv = 1.0f - previewFocusProgress;
-                float eased = 1.0f - inv * inv * inv;
-                int vAlpha = Math.round(eased * 44.0f);
+                int vAlpha = Math.round(previewFocusProgress * 44.0f);
                 int vColor = (vAlpha << 24) | 0x00072E3B;
                 int pad = Math.max(8, Math.round(this.stageH * 0.14f));
                 graphics.fill(x0 + 1, y0 + 1, x1 - 1, y0 + pad, vColor);

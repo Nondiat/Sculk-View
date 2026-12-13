@@ -596,7 +596,7 @@ export default function App() {
       simTimeRef.current += dtMs;
       simSyncAccum += dtMs;
 
-      // 0) Separate animation curves: ease-out on hold/press (0->1), ease-in on release (1->0)
+      // 0) Directional ease-out curves: ease-out on hold/press (0->1) and ease-out on release (1->0)
       const targetFocus: 0 | 1 = isSuperFocusActiveRef.current ? 1 : 0;
       const anim = focusAnimRef.current;
       if (anim.target !== targetFocus) {

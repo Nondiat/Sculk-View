@@ -30,6 +30,9 @@ public final class SoundTrackerManager {
 
     private static boolean focusActive = false;
     private static boolean wasFocusHeld = false;
+    private static boolean focusAnimTarget = false;
+    private static float focusAnimFrom = 0.0f;
+    private static float focusAnimU = 1.0f;
     private static float focusProgress = 0.0f;
     private static long farFadeStartMs = 0L;
 
@@ -44,6 +47,9 @@ public final class SoundTrackerManager {
         TRACKED.clear();
         focusActive = false;
         wasFocusHeld = false;
+        focusAnimTarget = false;
+        focusAnimFrom = 0.0f;
+        focusAnimU = 1.0f;
         focusProgress = 0.0f;
         farFadeStartMs = 0L;
         SculkFocusAudioManager.stopAll();
@@ -259,19 +265,26 @@ public final class SoundTrackerManager {
         float dtSec = Math.min(0.1f, Math.max(0.0f, (nowNanos - lastFrameNanos) / 1_000_000_000.0f));
         lastFrameNanos = nowNanos;
 
-        if (focusActive) {
-            focusProgress = Math.min(1.0f, focusProgress + dtSec / FOCUS_ENTER_SEC);
-        } else {
-            focusProgress = Math.max(0.0f, focusProgress - dtSec / FOCUS_EXIT_SEC);
+        if (focusActive != focusAnimTarget) {
+            focusAnimTarget = focusActive;
+            focusAnimFrom = focusProgress;
+            focusAnimU = 0.0f;
+        }
+        if (focusAnimU < 1.0f) {
+            float durationSec = focusAnimTarget ? FOCUS_ENTER_SEC : FOCUS_EXIT_SEC;
+            focusAnimU = Math.min(1.0f, focusAnimU + dtSec / durationSec);
+            float inv = 1.0f - focusAnimU;
+            float easeOut = 1.0f - inv * inv * inv;
+            focusProgress = focusAnimTarget
+                    ? focusAnimFrom + (1.0f - focusAnimFrom) * easeOut
+                    : focusAnimFrom * (1.0f - easeOut);
         }
 
         SculkCompassConfig cfg = SculkCompassConfig.get();
         float baseFov = cfg.autoFov
                 ? client.options.fov().get().floatValue()
                 : cfg.manualFov;
-        float inv = 1.0f - focusProgress;
-        float easedFocus = 1.0f - inv * inv * inv;
-        float effectiveFov = baseFov * (1.0f - 0.25f * easedFocus);
+        float effectiveFov = baseFov * (1.0f - 0.25f * focusProgress);
 
         float halfFov = effectiveFov * 0.5f;
         float fadeInner = halfFov - FOV_EDGE_FEATHER_DEG * 0.5f;
