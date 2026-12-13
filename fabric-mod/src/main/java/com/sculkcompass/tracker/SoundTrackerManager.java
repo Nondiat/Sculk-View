@@ -119,24 +119,34 @@ public final class SoundTrackerManager {
                 nearestPlayer.getZ() - self.getZ()
         );
         double rangeMultiplier = focusActive ? 3.0 : 1.0;
-        double effectiveHearingRadius = cfg.hearingRadius * rangeMultiplier;
         double effectiveResetDistance = cfg.resetDistance * rangeMultiplier;
+        double effectiveHearingRadius = focusActive ? effectiveResetDistance : cfg.hearingRadius;
         if (distFromSelf > effectiveHearingRadius || distFromSelf >= effectiveResetDistance) {
             return;
         }
 
-        long nowMs = System.currentTimeMillis();
+        registerOrRefreshDetection(client, self, nearestPlayer, System.currentTimeMillis(), cfg, false);
+    }
+
+    private static void registerOrRefreshDetection(
+            Minecraft client,
+            AbstractClientPlayer self,
+            AbstractClientPlayer target,
+            long nowMs,
+            SculkCompassConfig cfg,
+            boolean passiveFocusScan
+    ) {
         long nextExpiresAt = nowMs + cfg.retentionMinutes * 60_000L;
-        TrackedPlayer existing = TRACKED.get(nearestPlayer.getUUID());
+        TrackedPlayer existing = TRACKED.get(target.getUUID());
         boolean isBufferActive = existing != null && nowMs < existing.solidUntilMs;
 
         if (!isBufferActive) {
             // First detection or buffer expired: play directional Sculk click once & flash once
             if (cfg.sculkSoundEnabled) {
-                playDirectionalSculkCue(client, self, nearestPlayer.getX(), nearestPlayer.getZ(), cfg.sculkSoundVolume);
+                playDirectionalSculkCue(client, self, target.getX(), target.getZ(), cfg.sculkSoundVolume);
                 if (focusActive) {
                     SculkFocusAudioManager.playSlowedFocusSculkCueAt(
-                            client, self, nearestPlayer.getX(), nearestPlayer.getZ()
+                            client, self, target.getX(), target.getZ()
                     );
                 }
             }
@@ -144,26 +154,28 @@ public final class SoundTrackerManager {
             TrackedPlayer entry = existing != null
                     ? existing
                     : new TrackedPlayer(
-                            nearestPlayer.getUUID(),
-                            nearestPlayer.getGameProfile().name(),
-                            nearestPlayer.getX(),
-                            nearestPlayer.getZ()
+                            target.getUUID(),
+                            target.getGameProfile().name(),
+                            target.getX(),
+                            target.getZ()
                     );
-            entry.name = nearestPlayer.getGameProfile().name();
-            entry.lastX = nearestPlayer.getX();
-            entry.lastZ = nearestPlayer.getZ();
+            entry.name = target.getGameProfile().name();
+            entry.lastX = target.getX();
+            entry.lastZ = target.getZ();
             entry.detectedAtMs = existing != null ? existing.detectedAtMs : nowMs;
             entry.flashUntilMs = nowMs + cfg.flashDurationMs;
             entry.solidUntilMs = Math.min(nextExpiresAt, nowMs + cfg.initialSolidBufferSeconds * 1000L);
             entry.expiresAtMs = nextExpiresAt;
-            TRACKED.put(nearestPlayer.getUUID(), entry);
+            TRACKED.put(target.getUUID(), entry);
         } else {
-            // Buffer active: extend buffer quietly without re-flashing or replaying Sculk audio
-            existing.name = nearestPlayer.getGameProfile().name();
-            existing.lastX = nearestPlayer.getX();
-            existing.lastZ = nearestPlayer.getZ();
-            long extended = existing.solidUntilMs + cfg.repeatSolidBonusSeconds * 1000L;
-            existing.solidUntilMs = Math.min(nextExpiresAt, Math.min(nowMs + MAX_SOLID_BUFFER_MS, extended));
+            // Buffer active: refresh live coords quietly without re-flashing or replaying Sculk audio
+            existing.name = target.getGameProfile().name();
+            existing.lastX = target.getX();
+            existing.lastZ = target.getZ();
+            long targetSolid = passiveFocusScan
+                    ? Math.max(existing.solidUntilMs, nowMs + cfg.initialSolidBufferSeconds * 1000L)
+                    : Math.min(nowMs + MAX_SOLID_BUFFER_MS, existing.solidUntilMs + cfg.repeatSolidBonusSeconds * 1000L);
+            existing.solidUntilMs = Math.min(nextExpiresAt, targetSolid);
             existing.expiresAtMs = nextExpiresAt;
         }
     }
@@ -229,6 +241,24 @@ public final class SoundTrackerManager {
                     cfg.superFocusHeartbeatEnabled,
                     false
             );
+        }
+
+        // In Super-Concentration mode, sense ALL loaded players within 3x resetDistance (150m default)
+        // regardless of whether they make sounds (< resetDistance shows full player, >= resetDistance shows ИПС entity)
+        if (holdingFocus) {
+            double focusScanRange = cfg.resetDistance * 3.0;
+            for (AbstractClientPlayer candidate : client.level.players()) {
+                if (candidate.getUUID().equals(self.getUUID()) || candidate.isSpectator()) {
+                    continue;
+                }
+                double distFromSelf = Math.hypot(
+                        candidate.getX() - self.getX(),
+                        candidate.getZ() - self.getZ()
+                );
+                if (distFromSelf < focusScanRange) {
+                    registerOrRefreshDetection(client, self, candidate, nowMs, cfg, true);
+                }
+            }
         }
 
         double allowedResetDistance = (holdingFocus || getFarMarkerFadeAlpha(nowMs) > 0.01f)

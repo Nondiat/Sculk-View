@@ -408,8 +408,8 @@ export default function App() {
       const { distance, bearing } = computeBearingAndDistance(bot.x, bot.z, curSelf.x, curSelf.z);
       const deltaYaw = shortestSignedAngle(bearing, cameraYawRef.current);
       const rangeMult = isSuperFocusActiveRef.current ? SUPER_FOCUS_RANGE_MULT : 1;
-      const effectiveHearing = settings.hearingRadius * rangeMult;
       const effectiveReset = settings.resetDistance * rangeMult;
+      const effectiveHearing = isSuperFocusActiveRef.current ? effectiveReset : settings.hearingRadius;
       const heard = distance <= effectiveHearing && distance < effectiveReset;
 
       setRipples((prev) => [
@@ -518,20 +518,15 @@ export default function App() {
       farFadeStartSimTimeRef.current = null;
       setFarFadeElapsedMs(null);
 
-      // Tune in on distant players (50-150m) that don't yet have an active detection
+      // Tune in on ALL players within 150m (0-50m full player, 50-150m anonymous ИПС entity) regardless of sound
       const curSelf = selfPosRef.current;
       const curSettings = settingsRef.current;
-      const maxFocusHearing = curSettings.hearingRadius * SUPER_FOCUS_RANGE_MULT;
       const maxFocusReset = curSettings.resetDistance * SUPER_FOCUS_RANGE_MULT;
 
       for (const bot of botsRef.current) {
         if (detectionsRef.current[bot.id]) continue;
         const { distance } = computeBearingAndDistance(bot.x, bot.z, curSelf.x, curSelf.z);
-        if (
-          distance >= curSettings.resetDistance &&
-          distance <= maxFocusHearing &&
-          distance < maxFocusReset
-        ) {
+        if (distance < maxFocusReset) {
           handleTriggerSoundRef.current(bot.id, 'Шаги');
         }
       }

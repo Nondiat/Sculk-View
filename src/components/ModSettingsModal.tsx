@@ -984,7 +984,7 @@ export const ModSettingsModal: React.FC<ModSettingsModalProps> = ({
               </label>
 
               <p className="font-mono text-[10px] leading-relaxed text-[#7D9AA6]">
-                FOV -25% · Слух ×3 ({settings.hearingRadius * 3}м) · Сброс ×3 ({settings.resetDistance * 3}м) · Дальние цели как «ИПС» с угасанием 2.0с Ease-In
+                FOV -25% · Видит всех до {settings.resetDistance * 3}м без звука (до {settings.resetDistance}м игрок, {settings.resetDistance}–{settings.resetDistance * 3}м «ИПС»)
               </p>
             </section>
 

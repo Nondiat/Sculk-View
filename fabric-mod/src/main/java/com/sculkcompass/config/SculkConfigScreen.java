@@ -45,7 +45,7 @@ public class SculkConfigScreen extends Screen {
     private Button previewFocusBtn;
 
     public SculkConfigScreen(Screen parent) {
-        super(Component.literal("Sculk Compass 2.0+26.3 — Настройки"));
+        super(Component.literal("Sculk Compass 2.1+26.3 — Настройки"));
         this.parent = parent;
         this.cfg = SculkCompassConfig.get();
         SculkCompassHudRenderer.resetPreviewAnimations();
